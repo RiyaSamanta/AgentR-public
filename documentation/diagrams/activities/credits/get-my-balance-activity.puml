@@ -1,0 +1,12 @@
+@startuml get-my-balance-activity
+start
+:Receive GET /v1/credits/my-balance;
+:Verify JWT token;
+if (Token valid?) then (yes)
+  :SELECT ai_credits_balance FROM users WHERE id=userId;
+  :Return 200 { balance };
+else (no)
+  :Return 401 Unauthorized;
+endif
+stop
+@enduml

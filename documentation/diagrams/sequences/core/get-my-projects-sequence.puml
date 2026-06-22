@@ -1,0 +1,11 @@
+@startuml get-my-projects-sequence
+actor User
+participant "API Server" as API
+database "PostgreSQL" as DB
+
+User -> API: GET /v1/user-projects/my-projects\nAuthorization: Bearer <token>
+API -> API: Verify JWT token
+API -> DB: SELECT * FROM user_projects\nWHERE user_id = userId\nAND is_deleted = false\nORDER BY created_at DESC
+DB --> API: Project list
+API --> User: 200 OK { success: true, data: { projects[] } }
+@enduml

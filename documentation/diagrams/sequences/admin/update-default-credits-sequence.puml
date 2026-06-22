@@ -1,0 +1,15 @@
+@startuml update-default-credits-sequence
+actor Admin
+participant "API Server" as API
+database "PostgreSQL" as DB
+
+Admin -> API: POST /v1/admin/system-config/default-credits\nAuthorization: Bearer <admin_token>\n{ defaultCredits }
+API -> API: Verify JWT + Admin role
+API -> API: Validate request body (Zod)
+API -> DB: BEGIN TRANSACTION (Type 2 SCD)
+API -> DB: UPDATE default_credits_history\nSET is_active=false, effective_to=NOW()\nWHERE is_active = true
+API -> DB: INSERT INTO default_credits_history\n{ defaultCredits, is_active=true, effective_from=NOW() }
+API -> DB: COMMIT
+DB --> API: New history record
+API --> Admin: 200 OK { success: true, data: { defaultCredits } }
+@enduml

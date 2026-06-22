@@ -1,0 +1,12 @@
+@startuml get-projects-by-user-activity
+start
+:Receive GET /v1/user-projects/user/:userId;
+:Validate userId (UUID format);
+if (Valid?) then (yes)
+  :SELECT user_projects WHERE user_id AND is_deleted=false;
+  :Return 200 { projects[] };
+else (no)
+  :Return 400 Invalid userId;
+endif
+stop
+@enduml

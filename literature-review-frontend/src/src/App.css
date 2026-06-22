@@ -1,0 +1,90 @@
+.app {
+  min-height: 100vh;
+  background: linear-gradient(135deg, var(--color-primary-50) 0%, var(--color-secondary-50) 100%);
+  padding: var(--space-8) 0;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: var(--space-12);
+}
+
+.header h1 {
+  color: var(--color-primary-700);
+  margin-bottom: var(--space-2);
+}
+
+.subtitle {
+  color: var(--text-secondary);
+  font-size: var(--text-lg);
+}
+
+.content {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.card {
+  background: var(--bg-primary);
+  border-radius: var(--card-radius);
+  padding: var(--card-padding);
+  box-shadow: var(--shadow-lg);
+  max-width: 800px;
+  width: 100%;
+}
+
+.card h2 {
+  color: var(--color-success-600);
+  margin-bottom: var(--space-4);
+}
+
+.card h3 {
+  color: var(--text-primary);
+  margin-top: var(--space-6);
+  margin-bottom: var(--space-3);
+  font-size: var(--text-lg);
+}
+
+.card p {
+  color: var(--text-secondary);
+  margin-bottom: var(--space-4);
+}
+
+.card ul {
+  list-style: none;
+  padding: 0;
+}
+
+.card li {
+  padding: var(--space-2) 0;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--color-gray-200);
+}
+
+.card li:last-child {
+  border-bottom: none;
+}
+
+.urls p {
+  margin-bottom: var(--space-2);
+}
+
+.urls a {
+  color: var(--text-link);
+  text-decoration: underline;
+}
+
+.urls a:hover {
+  color: var(--text-link-hover);
+}
+
+@media (max-width: 768px) {
+  .app {
+    padding: var(--space-4) 0;
+  }
+
+  .card {
+    margin: 0 var(--space-4);
+  }
+}

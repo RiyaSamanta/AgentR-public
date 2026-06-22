@@ -1,0 +1,42 @@
+@startuml reprocess-paper-sequence
+actor User
+participant "API Server" as API
+participant "Paper Service" as SVC
+database "PostgreSQL" as DB
+queue "Redis/BullMQ" as Queue
+participant "Paper Worker" as Worker
+
+User -> API: POST /v1/papers/:paperId/reprocess\nAuthorization: Bearer <token>
+API -> API: Verify JWT token
+API -> DB: SELECT * FROM candidate_papers\nWHERE id = paperId AND is_deleted = false
+alt Not found
+  API --> User: 404 Not Found
+else Found
+  API -> SVC: reprocessPaper(paperId, userId)
+  SVC -> DB: CHECK user credits balance
+  alt Insufficient credits
+    SVC --> API: InsufficientCreditsError
+    API --> User: 402 Insufficient Credits
+  else Sufficient credits
+    SVC -> DB: UPDATE candidate_papers\nSET processingStatus = NOT_INITIATED
+    SVC -> DB: INSERT INTO background_jobs (PENDING)
+    SVC -> Queue: Enqueue PAPER_SCORING job
+    SVC --> API: { jobId }
+    API --> User: 202 Accepted { success: true, data: { jobId } }
+
+    note over Worker: Async — runs in background
+    Queue -> Worker: Pick up PAPER_SCORING job
+    Worker -> DB: UPDATE background_jobs (PROCESSING)
+    Worker -> DB: UPDATE candidate_papers (UNDER_PROCESSING)
+    Worker -> Worker: Call OpenAI Stage 3 API\n(score paper as C1/C2)
+    alt LLM success
+      Worker -> DB: UPDATE candidate_papers\n(processingStatus=EVALUATED, score, classification)
+      Worker -> DB: INSERT INTO llm_usage_logs
+      Worker -> DB: UPDATE background_jobs (COMPLETED)
+    else LLM failure
+      Worker -> DB: UPDATE candidate_papers (FAILED_OTHER)
+      Worker -> DB: UPDATE background_jobs (FAILED)
+    end
+  end
+end
+@enduml

@@ -1,0 +1,15 @@
+@startuml create-order-sequence
+actor User
+participant "API Server" as API
+participant "Razorpay" as RZP
+database "PostgreSQL" as DB
+
+User -> API: POST /v1/payments/create-order\nAuthorization: Bearer <token>\n{ amount, currency }
+API -> API: Verify JWT token
+API -> API: Validate request body (Zod)
+API -> RZP: Create Razorpay order\n{ amount, currency, receipt }
+RZP --> API: { orderId, amount, currency }
+API -> DB: INSERT INTO money_transactions\n{ orderId, userId, amount, status: PENDING }
+DB --> API: Transaction record
+API --> User: 200 OK { success: true, data: { orderId, amount, currency, key } }
+@enduml

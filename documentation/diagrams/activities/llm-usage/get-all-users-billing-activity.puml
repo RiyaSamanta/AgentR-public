@@ -1,0 +1,13 @@
+@startuml get-all-users-billing-activity
+start
+:Receive GET /v1/llm-usage/admin/all-users;
+:Verify JWT token + Admin role;
+if (Authorized?) then (yes)
+  :Parse optional date range query params;
+  :SELECT llm_usage_logs JOIN users\nGROUP BY user_id, aggregate cost (USD);
+  :Return 200 { users[], totalCostUsd };
+else (no)
+  :Return 401/403 Unauthorized;
+endif
+stop
+@enduml

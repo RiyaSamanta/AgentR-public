@@ -1,0 +1,16 @@
+@startuml delete-paper-sequence
+actor User
+participant "API Server" as API
+database "PostgreSQL" as DB
+
+User -> API: DELETE /v1/papers/:paperId\nAuthorization: Bearer <token>
+API -> API: Verify JWT token
+API -> DB: SELECT * FROM candidate_papers\nWHERE id = paperId AND is_deleted = false
+alt Not found
+  API --> User: 404 Not Found
+else Found
+  API -> DB: UPDATE candidate_papers\nSET is_deleted = true, deleted_at = NOW()\nWHERE id = paperId
+  DB --> API: OK
+  API --> User: 200 OK { success: true, message: "Paper deleted" }
+end
+@enduml

@@ -1,0 +1,14 @@
+@startuml get-project-usage-activity
+start
+:Receive GET /v1/llm-usage/project/:projectId;
+:Verify JWT token;
+if (Token valid?) then (yes)
+  :Parse optional date range query params;
+  :SELECT llm_usage_logs WHERE project_id AND date range;
+  :Aggregate tokens and cost (USD);
+  :Return 200 { usage, totalCostUsd };
+else (no)
+  :Return 401 Unauthorized;
+endif
+stop
+@enduml

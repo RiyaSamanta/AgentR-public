@@ -1,0 +1,17 @@
+@startuml delete-project-sequence
+actor User
+participant "API Server" as API
+database "PostgreSQL" as DB
+
+User -> API: DELETE /v1/user-projects/:projectId\nAuthorization: Bearer <token>
+API -> API: Verify JWT token
+API -> DB: SELECT * FROM user_projects\nWHERE id = projectId AND user_id = userId\nAND is_deleted = false
+alt Not found
+  API --> User: 404 Not Found
+else Found
+  API -> DB: UPDATE user_projects\nSET is_deleted=true, deleted_at=NOW()
+  API -> DB: UPDATE candidate_papers\nSET is_deleted=true, deleted_at=NOW()\nWHERE project_id = projectId
+  API -> DB: UPDATE llm_usage_logs\nSET is_deleted=true\nWHERE project_id = projectId
+  API --> User: 200 OK { message: "Project deleted" }
+end
+@enduml

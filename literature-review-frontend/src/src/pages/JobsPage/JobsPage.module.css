@@ -1,0 +1,168 @@
+.page {
+    padding: var(--space-6);
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: var(--space-6);
+}
+
+.title h1 {
+    font-size: var(--text-2xl);
+    font-weight: var(--font-bold);
+    color: var(--text-primary);
+    margin-bottom: var(--space-2);
+}
+
+.subtitle {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+}
+
+.controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-6);
+    flex-wrap: wrap;
+    gap: var(--space-4);
+}
+
+.filters {
+    display: flex;
+    gap: var(--space-2);
+}
+
+.filterBtn {
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--color-gray-200);
+    background-color: var(--bg-primary);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all var(--transition-base);
+}
+
+.filterBtn:hover {
+    background-color: var(--color-gray-50);
+}
+
+.filterBtn.active {
+    background-color: var(--color-primary-50);
+    border-color: var(--color-primary-200);
+    color: var(--color-primary-700);
+    font-weight: var(--font-medium);
+}
+
+.loading {
+    display: flex;
+    justify-content: center;
+    padding: var(--space-12);
+}
+
+.tableContainer {
+    background-color: var(--bg-primary);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-gray-200);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table th {
+    text-align: left;
+    padding: var(--space-4);
+    background-color: var(--color-gray-50);
+    border-bottom: 1px solid var(--color-gray-200);
+    color: var(--text-secondary);
+    font-size: var(--text-xs);
+    font-weight: var(--font-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.table td {
+    padding: var(--space-4);
+    border-bottom: 1px solid var(--color-gray-200);
+    color: var(--text-primary);
+    font-size: var(--text-sm);
+    vertical-align: top;
+}
+
+.table tr:last-child td {
+    border-bottom: none;
+}
+
+.statusBadge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    font-size: var(--text-xs);
+    font-weight: var(--font-medium);
+}
+
+.status_COMPLETED {
+    background-color: var(--color-success-50);
+    color: var(--color-success-700);
+}
+
+.status_FAILED {
+    background-color: var(--color-error-50);
+    color: var(--color-error-700);
+}
+
+.status_PROCESSING,
+.status_ACTIVE {
+    background-color: var(--color-primary-50);
+    color: var(--color-primary-700);
+}
+
+.status_PENDING,
+.status_WAITING,
+.status_DELAYED {
+    background-color: var(--color-warning-50);
+    color: var(--color-warning-700);
+}
+
+.jobId {
+    font-family: monospace;
+    color: var(--text-secondary);
+    font-size: var(--text-xs);
+}
+
+.emptyState {
+    padding: var(--space-12);
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-4);
+    margin-top: var(--space-6);
+}
+
+.pageInfo {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+}
+
+.failureReason {
+    color: var(--color-error-600);
+    font-size: var(--text-xs);
+    display: block;
+    margin-top: 4px;
+    max-width: 300px;
+}

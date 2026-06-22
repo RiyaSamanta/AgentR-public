@@ -1,0 +1,13 @@
+@startuml get-projects-stats-sequence
+actor User
+participant "API Server" as API
+database "PostgreSQL" as DB
+
+User -> API: GET /v1/user-projects/stats\nAuthorization: Bearer <token>
+API -> API: Verify JWT token
+API -> DB: SELECT user_projects WHERE user_id\nAND is_deleted = false
+API -> DB: SELECT COUNT(*) FROM candidate_papers\nGROUP BY project_id
+API -> DB: SELECT SUM(total_cost_usd) FROM llm_usage_logs\nGROUP BY project_id
+DB --> API: Projects with paper counts and usage costs
+API --> User: 200 OK { success: true, data: { projects[] with stats } }
+@enduml

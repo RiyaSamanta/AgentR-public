@@ -1,0 +1,11 @@
+@startuml get-system-config-sequence
+actor Admin
+participant "API Server" as API
+database "PostgreSQL" as DB
+
+Admin -> API: GET /v1/admin/system-config\nAuthorization: Bearer <admin_token>
+API -> API: Verify JWT + Admin role
+API -> DB: SELECT * FROM system_config
+DB --> API: All config entries
+API --> Admin: 200 OK { success: true, data: { config } }
+@enduml

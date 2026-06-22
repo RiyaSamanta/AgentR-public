@@ -1,0 +1,12 @@
+@startuml get-system-config-activity
+start
+:Receive GET /v1/admin/system-config;
+:Verify JWT + Admin role;
+if (Authorized?) then (yes)
+  :SELECT * FROM system_config;
+  :Return 200 { config };
+else (no)
+  :Return 401/403 Unauthorized;
+endif
+stop
+@enduml

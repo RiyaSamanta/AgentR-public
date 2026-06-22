@@ -1,0 +1,177 @@
+/* pages/CreateProjectPage/CreateProjectPage.module.css */
+
+.page {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.container {
+    margin-top: var(--space-6);
+}
+
+.card {
+    padding: var(--space-8);
+}
+
+.header {
+    margin-bottom: var(--space-8);
+}
+
+.header h1 {
+    color: var(--text-primary);
+    margin-bottom: var(--space-2);
+}
+
+.header p {
+    color: var(--text-secondary);
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.field label {
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+    color: var(--text-primary);
+}
+
+.required {
+    color: var(--color-error-500);
+}
+
+.textarea {
+    width: 100%;
+    padding: var(--input-padding-y) var(--input-padding-x);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    color: var(--text-primary);
+    background-color: var(--bg-primary);
+    border: var(--input-border-width) solid var(--input-border-color);
+    border-radius: var(--input-radius);
+    transition: all var(--transition-base);
+    resize: vertical;
+    min-height: 80px;
+}
+
+.textarea:focus {
+    outline: none;
+    border-color: var(--input-border-color-focus);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.error {
+    font-size: var(--text-sm);
+    color: var(--color-error-600);
+}
+
+.helper {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+}
+
+.errorBanner {
+    padding: var(--space-3);
+    background-color: var(--color-error-50);
+    color: var(--color-error-700);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+}
+
+.actions {
+    display: flex;
+    gap: var(--space-3);
+    justify-content: flex-end;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-gray-200);
+}
+
+/* Success Modal Styles */
+.modalOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    animation: fadeIn 0.2s ease-out;
+}
+
+.modal {
+    background: var(--bg-primary);
+    border-radius: var(--radius-lg);
+    padding: var(--space-8);
+    max-width: 500px;
+    width: 90%;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    animation: slideUp 0.3s ease-out;
+}
+
+.modalIcon {
+    display: flex;
+    justify-content: center;
+    margin-bottom: var(--space-4);
+}
+
+.modalTitle {
+    font-size: var(--text-2xl);
+    font-weight: var(--font-bold);
+    color: var(--text-primary);
+    text-align: center;
+    margin-bottom: var(--space-3);
+}
+
+.modalMessage {
+    font-size: var(--text-base);
+    color: var(--text-primary);
+    text-align: center;
+    margin-bottom: var(--space-2);
+    line-height: 1.6;
+}
+
+.modalSubtext {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    text-align: center;
+    margin-bottom: var(--space-6);
+    line-height: 1.5;
+}
+
+.modalActions {
+    display: flex;
+    gap: var(--space-3);
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

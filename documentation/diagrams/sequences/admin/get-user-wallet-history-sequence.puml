@@ -1,0 +1,11 @@
+@startuml get-user-wallet-history-sequence
+actor Admin
+participant "API Server" as API
+database "PostgreSQL" as DB
+
+Admin -> API: GET /v1/admin/credits/user/:userId/wallet-transaction-history\nAuthorization: Bearer <admin_token>
+API -> API: Verify JWT + Admin role
+API -> DB: SELECT * FROM wallet_transactions\nWHERE user_id = userId\nORDER BY created_at DESC
+DB --> API: Transaction list
+API --> Admin: 200 OK { success: true, data: { transactions[] } }
+@enduml

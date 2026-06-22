@@ -1,0 +1,304 @@
+/* components/layout/AppLayout/AppLayout.module.css */
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+    background-color: var(--bg-secondary);
+}
+
+.sidebar {
+    width: 260px;
+    background-color: var(--bg-primary);
+    border-right: 1px solid var(--color-gray-200);
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding: var(--space-6);
+    flex-shrink: 0;
+}
+
+.sidebarHeader {
+    margin-bottom: var(--space-8);
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    text-decoration: none;
+}
+
+.logoIcon {
+    width: 32px;
+    height: 32px;
+    background-color: var(--color-primary-100);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.logo h1 {
+    font-size: var(--text-lg);
+    color: var(--color-primary-900);
+    font-weight: var(--font-bold);
+    margin: 0;
+}
+
+.nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    flex: 1;
+}
+
+.navLink {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+    transition: all var(--transition-base);
+    text-decoration: none;
+}
+
+.navLink:hover {
+    background-color: var(--color-primary-50);
+    color: var(--color-primary-700);
+}
+
+.navLink.active {
+    background-color: var(--color-primary-50);
+    color: var(--color-primary-700);
+}
+
+.userMenu {
+    margin-top: auto;
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-gray-200);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.userProfile {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    text-decoration: none;
+    color: inherit;
+}
+
+.avatarPlaceholder {
+    width: 40px;
+    height: 40px;
+    background-color: var(--color-gray-100);
+    border-radius: var(--radius-full);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+}
+
+.userInfo {
+    display: flex;
+    flex-direction: column;
+}
+
+.userName {
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+    color: var(--text-primary);
+}
+
+.userRole {
+    font-size: var(--text-xs);
+    color: var(--text-tertiary);
+}
+
+.logoutBtn {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    color: var(--color-error-600);
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    width: 100%;
+    transition: all var(--transition-base);
+}
+
+.logoutBtn:hover {
+    background-color: var(--color-error-50);
+}
+
+.main {
+    flex: 1;
+    padding: var(--space-8);
+    overflow-y: auto;
+    height: 100vh;
+}
+
+.container {
+    max-width: var(--container-max-width);
+    margin: 0 auto;
+}
+
+/* ========== Mobile Menu Button ========== */
+
+.mobileMenuBtn {
+    display: none;
+    /* Hidden on desktop */
+    position: fixed;
+    top: var(--space-4);
+    left: var(--space-4);
+    z-index: 1060;
+    /* Above sidebar */
+    width: 44px;
+    height: 44px;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--color-gray-200);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    cursor: pointer;
+    box-shadow: var(--shadow-md);
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-base);
+}
+
+.mobileMenuBtn:hover {
+    background-color: var(--color-primary-50);
+    color: var(--color-primary-700);
+    border-color: var(--color-primary-200);
+}
+
+.mobileMenuBtn:active {
+    transform: scale(0.95);
+}
+
+/* ========== Mobile Overlay ========== */
+
+.overlay {
+    display: none;
+    /* Hidden on desktop */
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1040;
+    /* Below sidebar */
+    backdrop-filter: blur(2px);
+}
+
+/* ========== Mobile Responsive ========== */
+
+@media (max-width: 768px) {
+
+    /* Show mobile menu button */
+    .mobileMenuBtn {
+        display: flex;
+    }
+
+    /* Hide sidebar by default on mobile */
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: -280px;
+        /* Hidden off-screen */
+        width: 280px;
+        height: 100vh;
+        z-index: 1050;
+        /* Above overlay */
+        transition: left var(--transition-slow);
+        box-shadow: var(--shadow-xl);
+    }
+
+    /* Show sidebar when open */
+    .sidebarOpen {
+        left: 0 !important;
+    }
+
+    /* Adjust main content */
+    .main {
+        padding: var(--space-16) var(--space-4) var(--space-4);
+        margin-left: 0;
+    }
+
+    .layout {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 640px) {
+    .sidebar {
+        width: 260px;
+        left: -280px;
+        padding: var(--space-4);
+    }
+
+    .sidebarHeader {
+        margin-bottom: var(--space-6);
+        padding-top: var(--space-12);
+        /* Space for close button */
+    }
+
+    .logo h1 {
+        font-size: var(--text-base);
+    }
+
+    .logoIcon {
+        width: 28px;
+        height: 28px;
+    }
+
+    .navLink {
+        padding: var(--space-3);
+        font-size: var(--text-sm);
+        min-height: var(--touch-target-min);
+    }
+
+    .userProfile {
+        padding: var(--space-2);
+    }
+
+    .avatarPlaceholder {
+        width: 36px;
+        height: 36px;
+    }
+
+    .userName {
+        font-size: var(--text-xs);
+    }
+
+    .userRole {
+        font-size: 0.625rem;
+        /* 10px */
+    }
+
+    .logoutBtn {
+        padding: var(--space-3);
+        font-size: var(--text-sm);
+        min-height: var(--touch-target-min);
+    }
+
+    .main {
+        padding: var(--space-12) var(--space-3) var(--space-3);
+    }
+
+    .mobileMenuBtn {
+        top: var(--space-3);
+        left: var(--space-3);
+    }
+}

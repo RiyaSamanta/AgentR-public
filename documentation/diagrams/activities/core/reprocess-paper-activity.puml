@@ -1,0 +1,36 @@
+@startuml reprocess-paper-activity
+start
+:Receive POST /v1/papers/:paperId/reprocess;
+:Verify JWT token;
+if (Token valid?) then (yes)
+  :SELECT candidate_papers WHERE id AND is_deleted=false;
+  if (Found?) then (yes)
+    :Check user credits balance;
+    if (Sufficient credits?) then (yes)
+      :UPDATE candidate_papers SET processingStatus=NOT_INITIATED;
+      :INSERT background_jobs (PENDING);
+      :Enqueue PAPER_SCORING job;
+      :Return 202 Accepted { jobId };
+      fork
+        :Worker: UPDATE status → UNDER_PROCESSING;
+        :Worker: Call OpenAI Stage 3 (score paper);
+        if (LLM success?) then (yes)
+          :Worker: UPDATE candidate_papers (EVALUATED);
+          :Worker: Log llm_usage_logs;
+          :Worker: UPDATE background_jobs (COMPLETED);
+        else (no)
+          :Worker: UPDATE candidate_papers (FAILED_OTHER);
+          :Worker: UPDATE background_jobs (FAILED);
+        endif
+      end fork
+    else (no)
+      :Return 402 Insufficient Credits;
+    endif
+  else (no)
+    :Return 404 Not Found;
+  endif
+else (no)
+  :Return 401 Unauthorized;
+endif
+stop
+@enduml

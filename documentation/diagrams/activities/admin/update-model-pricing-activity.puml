@@ -1,0 +1,25 @@
+@startuml update-model-pricing-activity
+start
+:Receive PATCH /v1/admin/model-pricing/:id;
+:Verify JWT + Admin role;
+if (Authorized?) then (yes)
+  :Validate request body (Zod);
+  if (Valid?) then (yes)
+    :SELECT llm_model_pricing WHERE id;
+    if (Found?) then (yes)
+      :BEGIN TRANSACTION (Type 2 SCD);
+      :UPDATE old row: is_active=false, effective_to=NOW();
+      :INSERT new row: new costs, is_active=true, effective_from=NOW();
+      :COMMIT;
+      :Return 200 { pricing };
+    else (no)
+      :Return 404 Not Found;
+    endif
+  else (no)
+    :Return 400 Validation Error;
+  endif
+else (no)
+  :Return 401/403 Unauthorized;
+endif
+stop
+@enduml

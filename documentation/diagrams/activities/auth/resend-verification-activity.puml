@@ -1,0 +1,22 @@
+@startuml resend-verification-activity
+start
+:Receive POST /v1/auth/resend-verification;
+:Validate email field (Zod);
+if (Valid?) then (yes)
+  :Lookup user by email;
+  if (User exists?) then (yes)
+    if (Already verified?) then (yes)
+      :Return 400 Already Verified;
+    else (no)
+      :INSERT email_verification_tokens;
+      :Enqueue SEND_EMAIL job;
+      :Return 200 OK;
+    endif
+  else (no)
+    :Return 400 User Not Found;
+  endif
+else (no)
+  :Return 400 Validation Error;
+endif
+stop
+@enduml

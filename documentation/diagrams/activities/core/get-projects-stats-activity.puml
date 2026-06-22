@@ -1,0 +1,14 @@
+@startuml get-projects-stats-activity
+start
+:Receive GET /v1/user-projects/stats;
+:Verify JWT token;
+if (Token valid?) then (yes)
+  :SELECT user_projects for user;
+  :JOIN paper counts per project;
+  :JOIN llm_usage_logs costs per project;
+  :Return 200 { projects[] with stats };
+else (no)
+  :Return 401 Unauthorized;
+endif
+stop
+@enduml

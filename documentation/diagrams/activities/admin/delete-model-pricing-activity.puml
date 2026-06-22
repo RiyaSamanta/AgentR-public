@@ -1,0 +1,17 @@
+@startuml delete-model-pricing-activity
+start
+:Receive DELETE /v1/admin/model-pricing/:id;
+:Verify JWT + Admin role;
+if (Authorized?) then (yes)
+  :SELECT llm_model_pricing WHERE id;
+  if (Found?) then (yes)
+    :DELETE FROM llm_model_pricing WHERE id;
+    :Return 200 { message: "Pricing deleted" };
+  else (no)
+    :Return 404 Not Found;
+  endif
+else (no)
+  :Return 401/403 Unauthorized;
+endif
+stop
+@enduml

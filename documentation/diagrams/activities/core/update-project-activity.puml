@@ -1,0 +1,22 @@
+@startuml update-project-activity
+start
+:Receive PUT /v1/user-projects/:projectId;
+:Verify JWT token;
+if (Token valid?) then (yes)
+  :Validate body (Zod);
+  if (Valid?) then (yes)
+    :SELECT project WHERE id AND user_id AND is_deleted=false;
+    if (Found?) then (yes)
+      :UPDATE user_projects SET fields, updatedAt;
+      :Return 200 { project };
+    else (no)
+      :Return 404 Not Found;
+    endif
+  else (no)
+    :Return 400 Validation Error;
+  endif
+else (no)
+  :Return 401 Unauthorized;
+endif
+stop
+@enduml

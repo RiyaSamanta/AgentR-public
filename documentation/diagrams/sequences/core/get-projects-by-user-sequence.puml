@@ -1,0 +1,10 @@
+@startuml get-projects-by-user-sequence
+actor Client
+participant "API Server" as API
+database "PostgreSQL" as DB
+
+Client -> API: GET /v1/user-projects/user/:userId
+API -> DB: SELECT * FROM user_projects\nWHERE user_id = userId\nAND is_deleted = false
+DB --> API: Project list
+API --> Client: 200 OK { success: true, data: { projects[] } }
+@enduml

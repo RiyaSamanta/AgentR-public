@@ -1,0 +1,59 @@
+/* components/ui/Card/Card.module.css */
+
+.card {
+    background-color: var(--bg-primary);
+    border-radius: var(--card-radius);
+    transition: all var(--transition-base);
+}
+
+.default {
+    border: 1px solid transparent;
+    box-shadow: var(--card-shadow);
+}
+
+.bordered {
+    border: 1px solid var(--card-border-color);
+}
+
+.elevated {
+    border: 1px solid transparent;
+    box-shadow: var(--shadow-lg);
+}
+
+.hoverable:hover {
+    box-shadow: var(--card-shadow-hover);
+    transform: translateY(-2px);
+}
+
+.clickable {
+    cursor: pointer;
+}
+
+.header {
+    padding: var(--card-padding);
+    border-bottom: 1px solid var(--color-gray-200);
+}
+
+.body {
+    padding: var(--card-padding);
+}
+
+.footer {
+    padding: var(--card-padding);
+    border-top: 1px solid var(--color-gray-200);
+}
+
+/* ========== Mobile Responsive ========== */
+
+@media (max-width: 640px) {
+
+    .header,
+    .body,
+    .footer {
+        padding: var(--space-4);
+    }
+
+    .card {
+        border-radius: var(--radius-md);
+    }
+}

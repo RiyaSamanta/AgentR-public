@@ -1,0 +1,12 @@
+@startuml get-users-aggregate-sequence
+actor Admin
+participant "API Server" as API
+database "PostgreSQL" as DB
+
+Admin -> API: GET /v1/llm-usage/admin/users-aggregate\n?fromMonth=1&fromYear=2025&toMonth=3&toYear=2025\nAuthorization: Bearer <admin_token>
+API -> API: Verify JWT + Admin role
+API -> API: Compute ordinal month range
+API -> DB: SELECT user_id, SUM(cost_usd)\nFROM llm_usage_logs JOIN users\nWHERE year*12+month IN range\nGROUP BY user_id\nORDER BY totalCostUsd DESC
+DB --> API: Aggregated per-user data
+API --> Admin: 200 OK { success: true, data: { users[] } }
+@enduml

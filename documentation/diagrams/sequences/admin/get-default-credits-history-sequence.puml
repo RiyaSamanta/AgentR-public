@@ -1,0 +1,11 @@
+@startuml get-default-credits-history-sequence
+actor Admin
+participant "API Server" as API
+database "PostgreSQL" as DB
+
+Admin -> API: GET /v1/admin/system-config/default-credits/history\nAuthorization: Bearer <admin_token>
+API -> API: Verify JWT + Admin role
+API -> DB: SELECT * FROM default_credits_history\nORDER BY effective_from DESC
+DB --> API: History records
+API --> Admin: 200 OK { success: true, data: { history[] } }
+@enduml

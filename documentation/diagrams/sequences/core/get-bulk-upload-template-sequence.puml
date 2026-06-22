@@ -1,0 +1,9 @@
+@startuml get-bulk-upload-template-sequence
+actor User
+participant "API Server" as API
+
+User -> API: GET /v1/user-projects/papers/bulk-upload-template\nAuthorization: Bearer <token>
+API -> API: Verify JWT token
+API -> API: Generate CSV template string\n(headers: paperTitle, paperAbstract, paperDownloadLink)
+API --> User: 200 OK\nContent-Type: text/csv\nContent-Disposition: attachment; filename=template.csv
+@enduml

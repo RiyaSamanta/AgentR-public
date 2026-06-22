@@ -1,0 +1,16 @@
+@startuml delete-model-pricing-sequence
+actor Admin
+participant "API Server" as API
+database "PostgreSQL" as DB
+
+Admin -> API: DELETE /v1/admin/model-pricing/:id\nAuthorization: Bearer <admin_token>
+API -> API: Verify JWT + Admin role
+API -> DB: SELECT FROM llm_model_pricing WHERE id
+alt Not found
+  API --> Admin: 404 Not Found
+else Found
+  API -> DB: DELETE FROM llm_model_pricing WHERE id
+  DB --> API: OK
+  API --> Admin: 200 OK { success: true, message: "Pricing deleted" }
+end
+@enduml

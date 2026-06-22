@@ -1,0 +1,6354 @@
+openapi: 3.0.0
+info:
+  title: Literature Review API
+  version: 1.0.0
+  description: LLM-Driven Literature Review and Research Gap Discovery System
+  contact:
+    name: API Support
+servers:
+  - url: http://localhost:5000
+    description: Local development
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas: {}
+  parameters: {}
+paths:
+  /v1/health:
+    get:
+      summary: Health check
+      tags:
+        - Health
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      status:
+                        type: string
+                      db:
+                        type: string
+                      redis:
+                        type: string
+                      uptime:
+                        type: number
+                    required:
+                      - status
+                      - db
+                      - redis
+                      - uptime
+                required:
+                  - success
+                  - data
+        "503":
+          description: Service unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/auth/register:
+    post:
+      summary: Register a new user
+      tags:
+        - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+                  pattern: "[A-Z]"
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                firstName:
+                  type: string
+                  minLength: 1
+                  maxLength: 50
+                lastName:
+                  type: string
+                  minLength: 1
+                  maxLength: 50
+              required:
+                - email
+                - password
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      user:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                          email:
+                            type: string
+                        required:
+                          - id
+                          - email
+                    required:
+                      - user
+                required:
+                  - success
+                  - data
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "409":
+          description: Email already exists
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/auth/login:
+    post:
+      summary: Login and receive tokens
+      tags:
+        - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 1
+              required:
+                - email
+                - password
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      accessToken:
+                        type: string
+                      refreshToken:
+                        type: string
+                      user:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                          email:
+                            type: string
+                          role:
+                            type: string
+                        required:
+                          - id
+                          - email
+                          - role
+                    required:
+                      - accessToken
+                      - refreshToken
+                      - user
+                required:
+                  - success
+                  - data
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/auth/verify-email:
+    post:
+      summary: Verify email with token
+      tags:
+        - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                  minLength: 1
+              required:
+                - token
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                    required:
+                      - message
+                required:
+                  - success
+                  - data
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/auth/resend-verification:
+    post:
+      summary: Resend verification email
+      tags:
+        - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+              required:
+                - email
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                    required:
+                      - message
+                required:
+                  - success
+                  - data
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/auth/forgot-password:
+    post:
+      summary: Request password reset email
+      tags:
+        - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+              required:
+                - email
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                    required:
+                      - message
+                required:
+                  - success
+                  - data
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/auth/reset-password:
+    post:
+      summary: Reset password using token
+      tags:
+        - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                  minLength: 1
+                newPassword:
+                  type: string
+                  minLength: 8
+                  pattern: "[A-Z]"
+              required:
+                - token
+                - newPassword
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                    required:
+                      - message
+                required:
+                  - success
+                  - data
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/auth/refresh:
+    post:
+      summary: Refresh access token
+      tags:
+        - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refreshToken:
+                  type: string
+                  minLength: 1
+              required:
+                - refreshToken
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      accessToken:
+                        type: string
+                      refreshToken:
+                        type: string
+                    required:
+                      - accessToken
+                      - refreshToken
+                required:
+                  - success
+                  - data
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/auth/profile:
+    get:
+      summary: Get current user profile
+      tags:
+        - Auth
+      security: &a1
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      user:
+                        type: object
+                        additionalProperties:
+                          nullable: true
+                    required:
+                      - user
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/auth/change-password:
+    post:
+      summary: Change password (authenticated)
+      tags:
+        - Auth
+      security: *a1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                currentPassword:
+                  type: string
+                  minLength: 1
+                newPassword:
+                  type: string
+                  minLength: 8
+                  pattern: "[A-Z]"
+              required:
+                - currentPassword
+                - newPassword
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                    required:
+                      - message
+                required:
+                  - success
+                  - data
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/auth/logout:
+    post:
+      summary: Logout and invalidate refresh token
+      tags:
+        - Auth
+      security: *a1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refreshToken:
+                  type: string
+                  minLength: 1
+              required:
+                - refreshToken
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                    required:
+                      - message
+                required:
+                  - success
+                  - data
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/user-projects/create-project:
+    post:
+      summary: Create a new research project
+      tags:
+        - Projects
+      security: *a1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                projectName:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+                userIdea:
+                  type: string
+                  minLength: 10
+              required:
+                - projectName
+                - userIdea
+      responses:
+        "202":
+          description: Project creation accepted, background job started
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      projectId:
+                        type: string
+                      jobId:
+                        type: string
+                    required:
+                      - projectId
+                      - jobId
+                required:
+                  - success
+                  - data
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "402":
+          description: Insufficient credits
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/user-projects/my-projects:
+    get:
+      summary: Get all projects for current user
+      tags:
+        - Projects
+      security: *a1
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      projects:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties:
+                            nullable: true
+                    required:
+                      - projects
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/user-projects/stats:
+    get:
+      summary: Get project statistics for current user
+      tags:
+        - Projects
+      security: *a1
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      stats:
+                        type: object
+                        additionalProperties:
+                          nullable: true
+                    required:
+                      - stats
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/user-projects/user/{userId}:
+    get:
+      summary: Get projects by user ID (admin)
+      tags:
+        - Projects
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            example: user_550e8400-e29b-41d4-a716-446655440000
+          required: true
+          name: userId
+          in: path
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      projects:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties:
+                            nullable: true
+                    required:
+                      - projects
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/user-projects/{projectId}:
+    get:
+      summary: Get a single project by ID
+      tags:
+        - Projects
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            example: proj_550e8400-e29b-41d4-a716-446655440000
+          required: true
+          name: projectId
+          in: path
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      project:
+                        type: object
+                        additionalProperties:
+                          nullable: true
+                    required:
+                      - project
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+    put:
+      summary: Update a project
+      tags:
+        - Projects
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            example: proj_550e8400-e29b-41d4-a716-446655440000
+          required: true
+          name: projectId
+          in: path
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                projectName:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+                userIdea:
+                  type: string
+                  minLength: 10
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      project:
+                        type: object
+                        additionalProperties:
+                          nullable: true
+                    required:
+                      - project
+                required:
+                  - success
+                  - data
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+    delete:
+      summary: Soft-delete a project
+      tags:
+        - Projects
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            example: proj_550e8400-e29b-41d4-a716-446655440000
+          required: true
+          name: projectId
+          in: path
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                    required:
+                      - message
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/user-projects/{projectId}/export:
+    get:
+      summary: Export project as Excel/CSV
+      tags:
+        - Projects
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            example: proj_550e8400-e29b-41d4-a716-446655440000
+          required: true
+          name: projectId
+          in: path
+      responses:
+        "200":
+          description: Excel file download
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/user-projects/papers/bulk-upload-template:
+    get:
+      summary: Download bulk upload CSV template
+      tags:
+        - Papers
+      security: *a1
+      responses:
+        "200":
+          description: CSV file download (text/csv)
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/user-projects/{projectId}/papers/bulk-upload:
+    post:
+      summary: Bulk upload papers via CSV file
+      tags:
+        - Papers
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            example: proj_550e8400-e29b-41d4-a716-446655440000
+          required: true
+          name: projectId
+          in: path
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      imported:
+                        type: number
+                      failed:
+                        type: number
+                      errors:
+                        type: array
+                        items:
+                          type: string
+                    required:
+                      - imported
+                      - failed
+                      - errors
+                required:
+                  - success
+                  - data
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/user-projects/{projectId}/papers:
+    post:
+      summary: Add a single paper to a project
+      tags:
+        - Papers
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            example: proj_550e8400-e29b-41d4-a716-446655440000
+          required: true
+          name: projectId
+          in: path
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                paperTitle:
+                  type: string
+                  minLength: 1
+                  maxLength: 500
+                paperAbstract:
+                  type: string
+                  minLength: 1
+                  maxLength: 10000
+                paperDownloadLink:
+                  anyOf:
+                    - type: string
+                      format: uri
+                    - type: string
+                      enum:
+                        - ""
+              required:
+                - paperTitle
+                - paperAbstract
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      paper:
+                        type: object
+                        additionalProperties:
+                          nullable: true
+                    required:
+                      - paper
+                required:
+                  - success
+                  - data
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+    get:
+      summary: List all papers in a project
+      tags:
+        - Papers
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            example: proj_550e8400-e29b-41d4-a716-446655440000
+          required: true
+          name: projectId
+          in: path
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      papers:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties:
+                            nullable: true
+                    required:
+                      - papers
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/user-projects/{projectId}/papers/{paperId}:
+    get:
+      summary: Get a paper within a project context
+      tags:
+        - Papers
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            example: proj_550e8400-e29b-41d4-a716-446655440000
+          required: true
+          name: projectId
+          in: path
+        - schema:
+            type: string
+            format: uuid
+            example: paper_550e8400-e29b-41d4-a716-446655440000
+          required: true
+          name: paperId
+          in: path
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      paper:
+                        type: object
+                        additionalProperties:
+                          nullable: true
+                    required:
+                      - paper
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/papers/{paperId}:
+    get:
+      summary: Get a paper directly by ID
+      tags:
+        - Papers
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            example: paper_550e8400-e29b-41d4-a716-446655440000
+          required: true
+          name: paperId
+          in: path
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      paper:
+                        type: object
+                        additionalProperties:
+                          nullable: true
+                    required:
+                      - paper
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+    patch:
+      summary: Update a paper
+      tags:
+        - Papers
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            example: paper_550e8400-e29b-41d4-a716-446655440000
+          required: true
+          name: paperId
+          in: path
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                paperTitle:
+                  type: string
+                  minLength: 1
+                  maxLength: 500
+                paperAbstract:
+                  type: string
+                  minLength: 1
+                  maxLength: 10000
+                paperDownloadLink:
+                  anyOf:
+                    - type: string
+                      format: uri
+                    - type: string
+                      enum:
+                        - ""
+                isProcessedByLlm:
+                  type: boolean
+                semanticSimilarity:
+                  type: number
+                similarityModelName:
+                  type: string
+                problemOverlap:
+                  type: string
+                methodOverlap:
+                  type: string
+                domainOverlap:
+                  type: string
+                constraintOverlap:
+                  type: string
+                c1Score:
+                  type: number
+                c1Justification:
+                  type: string
+                c1Strengths:
+                  anyOf:
+                    - type: string
+                    - type: array
+                      items:
+                        type: string
+                c1Weaknesses:
+                  anyOf:
+                    - type: string
+                    - type: array
+                      items:
+                        type: string
+                c2Score:
+                  type: number
+                c2Justification:
+                  type: string
+                c2ContributionType:
+                  type: string
+                c2RelevanceAreas:
+                  anyOf:
+                    - type: string
+                    - type: array
+                      items:
+                        type: string
+                c2Strengths:
+                  anyOf:
+                    - type: string
+                    - type: array
+                      items:
+                        type: string
+                c2Weaknesses:
+                  anyOf:
+                    - type: string
+                    - type: array
+                      items:
+                        type: string
+                researchGaps:
+                  anyOf:
+                    - type: string
+                    - type: array
+                      items:
+                        type: string
+                userNovelty:
+                  type: string
+                candidateAdvantage:
+                  type: string
+                modelUsed:
+                  type: string
+                inputTokensUsed:
+                  type: integer
+                outputTokensUsed:
+                  type: integer
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      paper:
+                        type: object
+                        additionalProperties:
+                          nullable: true
+                    required:
+                      - paper
+                required:
+                  - success
+                  - data
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+    delete:
+      summary: Soft-delete a paper
+      tags:
+        - Papers
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            example: paper_550e8400-e29b-41d4-a716-446655440000
+          required: true
+          name: paperId
+          in: path
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                    required:
+                      - message
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/papers/{paperId}/reprocess:
+    post:
+      summary: Reprocess a paper through LLM Stage 3
+      tags:
+        - Papers
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            example: paper_550e8400-e29b-41d4-a716-446655440000
+          required: true
+          name: paperId
+          in: path
+      responses:
+        "202":
+          description: Reprocess job accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      jobId:
+                        type: string
+                    required:
+                      - jobId
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "402":
+          description: Insufficient credits
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/stages/intent:
+    post:
+      summary: Run Stage 1 — Intent decomposition (GPT-4o)
+      tags:
+        - LLM Stages
+      security: *a1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                abstract:
+                  type: string
+                  minLength: 10
+                projectId:
+                  type: string
+                  format: uuid
+                paperId:
+                  type: string
+                  format: uuid
+              required:
+                - abstract
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    additionalProperties:
+                      nullable: true
+                required:
+                  - success
+                  - data
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "402":
+          description: Insufficient credits
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/stages/queries:
+    post:
+      summary: Run Stage 2 — Query generation (GPT-4o)
+      tags:
+        - LLM Stages
+      security: *a1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                abstract:
+                  type: string
+                problem:
+                  type: string
+                methodologies:
+                  type: array
+                  items:
+                    type: string
+                applicationDomains:
+                  type: array
+                  items:
+                    type: string
+                constraints:
+                  type: array
+                  items:
+                    type: string
+                contributionTypes:
+                  type: array
+                  items:
+                    type: string
+                keywords_seed:
+                  type: array
+                  items:
+                    type: string
+                projectId:
+                  type: string
+                  format: uuid
+                paperId:
+                  type: string
+                  format: uuid
+              required:
+                - abstract
+                - problem
+                - methodologies
+                - applicationDomains
+                - constraints
+                - contributionTypes
+                - keywords_seed
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    additionalProperties:
+                      nullable: true
+                required:
+                  - success
+                  - data
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "402":
+          description: Insufficient credits
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/stages/score:
+    post:
+      summary: Run Stage 3 — Paper scoring (GPT-4o-mini)
+      tags:
+        - LLM Stages
+      security: *a1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userAbstract:
+                  type: string
+                  minLength: 10
+                candidateAbstract:
+                  type: string
+                  minLength: 10
+                projectId:
+                  type: string
+                  format: uuid
+                paperId:
+                  type: string
+                  format: uuid
+              required:
+                - userAbstract
+                - candidateAbstract
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    additionalProperties:
+                      nullable: true
+                required:
+                  - success
+                  - data
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "402":
+          description: Insufficient credits
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/jobs:
+    get:
+      summary: Get background jobs for current user
+      tags:
+        - Jobs
+      security: *a1
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      jobs:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties:
+                            nullable: true
+                    required:
+                      - jobs
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/jobs/{jobId}/resume:
+    post:
+      summary: Resume a single failed job
+      tags:
+        - Jobs
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            example: job_550e8400-e29b-41d4-a716-446655440000
+          required: true
+          name: jobId
+          in: path
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                    required:
+                      - message
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/jobs/resume-all:
+    post:
+      summary: Resume all failed jobs for current user
+      tags:
+        - Jobs
+      security: *a1
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      resumedCount:
+                        type: number
+                    required:
+                      - resumedCount
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/llm-usage/my-usage:
+    get:
+      summary: Get my LLM usage in USD
+      tags:
+        - LLM Usage
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: date-time
+            example: 2025-01-01T00:00:00.000Z
+          required: false
+          name: startDate
+          in: query
+        - schema:
+            type: string
+            format: date-time
+            example: 2025-12-31T23:59:59.999Z
+          required: false
+          name: endDate
+          in: query
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      usage:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties:
+                            nullable: true
+                      totalCostUsd:
+                        type: number
+                    required:
+                      - usage
+                      - totalCostUsd
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/llm-usage/my-usage-credits:
+    get:
+      summary: Get my LLM usage in AI Credits
+      tags:
+        - LLM Usage
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: date-time
+            example: 2025-01-01T00:00:00.000Z
+          required: false
+          name: startDate
+          in: query
+        - schema:
+            type: string
+            format: date-time
+            example: 2025-12-31T23:59:59.999Z
+          required: false
+          name: endDate
+          in: query
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      usage:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties:
+                            nullable: true
+                      totalCredits:
+                        type: number
+                    required:
+                      - usage
+                      - totalCredits
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/llm-usage/wallet-transaction-history:
+    get:
+      summary: Get wallet transaction history for current user
+      tags:
+        - LLM Usage
+      security: *a1
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      transactions:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties:
+                            nullable: true
+                    required:
+                      - transactions
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/llm-usage/project/{projectId}:
+    get:
+      summary: Get LLM usage for a project in USD
+      tags:
+        - LLM Usage
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            example: proj_550e8400-e29b-41d4-a716-446655440000
+          required: true
+          name: projectId
+          in: path
+        - schema:
+            type: string
+            format: date-time
+            example: 2025-01-01T00:00:00.000Z
+          required: false
+          name: startDate
+          in: query
+        - schema:
+            type: string
+            format: date-time
+            example: 2025-12-31T23:59:59.999Z
+          required: false
+          name: endDate
+          in: query
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      usage:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties:
+                            nullable: true
+                      totalCostUsd:
+                        type: number
+                    required:
+                      - usage
+                      - totalCostUsd
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/llm-usage/project-credits/{projectId}:
+    get:
+      summary: Get LLM usage for a project in AI Credits
+      tags:
+        - LLM Usage
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            example: proj_550e8400-e29b-41d4-a716-446655440000
+          required: true
+          name: projectId
+          in: path
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      usage:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties:
+                            nullable: true
+                      totalCredits:
+                        type: number
+                    required:
+                      - usage
+                      - totalCredits
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/llm-usage/admin/dashboard:
+    get:
+      summary: Admin dashboard — KPIs, trends, top users, stage breakdown
+      tags:
+        - LLM Usage Admin
+      security: *a1
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      activeUsers:
+                        type: number
+                      trend:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties:
+                            nullable: true
+                      top5Users:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties:
+                            nullable: true
+                      stageBreakdown:
+                        type: object
+                        additionalProperties:
+                          nullable: true
+                    required:
+                      - activeUsers
+                      - trend
+                      - top5Users
+                      - stageBreakdown
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "403":
+          description: Forbidden — admin role required
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/llm-usage/admin/all-users:
+    get:
+      summary: All users billing summary in USD (admin)
+      tags:
+        - LLM Usage Admin
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: date-time
+            example: 2025-01-01T00:00:00.000Z
+          required: false
+          name: startDate
+          in: query
+        - schema:
+            type: string
+            format: date-time
+            example: 2025-12-31T23:59:59.999Z
+          required: false
+          name: endDate
+          in: query
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      users:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties:
+                            nullable: true
+                      totalCostUsd:
+                        type: number
+                    required:
+                      - users
+                      - totalCostUsd
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "403":
+          description: Forbidden — admin role required
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/llm-usage/admin/users-aggregate:
+    get:
+      summary: Usage per user aggregated for a month range (admin)
+      tags:
+        - LLM Usage Admin
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            pattern: ^\d+$
+            example: "1"
+          required: false
+          name: fromMonth
+          in: query
+        - schema:
+            type: string
+            pattern: ^\d+$
+            example: "2025"
+          required: false
+          name: fromYear
+          in: query
+        - schema:
+            type: string
+            pattern: ^\d+$
+            example: "12"
+          required: false
+          name: toMonth
+          in: query
+        - schema:
+            type: string
+            pattern: ^\d+$
+            example: "2025"
+          required: false
+          name: toYear
+          in: query
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      users:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties:
+                            nullable: true
+                    required:
+                      - users
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "403":
+          description: Forbidden — admin role required
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/llm-usage/admin/monthly:
+    get:
+      summary: Monthly LLM usage for all users (admin)
+      tags:
+        - LLM Usage Admin
+      security: *a1
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      rows:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties:
+                            nullable: true
+                    required:
+                      - rows
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "403":
+          description: Forbidden — admin role required
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/llm-usage/admin/monthly/{userId}:
+    get:
+      summary: Monthly LLM usage for a specific user (admin)
+      tags:
+        - LLM Usage Admin
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            example: user_550e8400-e29b-41d4-a716-446655440000
+          required: true
+          name: userId
+          in: path
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      rows:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties:
+                            nullable: true
+                    required:
+                      - rows
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "403":
+          description: Forbidden — admin role required
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/credits/my-balance:
+    get:
+      summary: Get current user AI credits balance
+      tags:
+        - Credits
+      security: *a1
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      balance:
+                        type: number
+                    required:
+                      - balance
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/payments/create-order:
+    post:
+      summary: Create a Razorpay payment order
+      tags:
+        - Payments
+      security: *a1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                amount:
+                  type: number
+                  minimum: 0
+                  exclusiveMinimum: true
+                currency:
+                  type: string
+                  default: INR
+                  example: INR
+              required:
+                - amount
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      orderId:
+                        type: string
+                      amount:
+                        type: number
+                      currency:
+                        type: string
+                      key:
+                        type: string
+                    required:
+                      - orderId
+                      - amount
+                      - currency
+                      - key
+                required:
+                  - success
+                  - data
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "502":
+          description: Payment gateway error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/payments/verify:
+    post:
+      summary: Verify Razorpay payment and credit wallet
+      tags:
+        - Payments
+      security: *a1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                razorpay_order_id:
+                  type: string
+                  minLength: 1
+                razorpay_payment_id:
+                  type: string
+                  minLength: 1
+                razorpay_signature:
+                  type: string
+                  minLength: 1
+              required:
+                - razorpay_order_id
+                - razorpay_payment_id
+                - razorpay_signature
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      newBalance:
+                        type: number
+                      creditsAdded:
+                        type: number
+                    required:
+                      - newBalance
+                      - creditsAdded
+                required:
+                  - success
+                  - data
+        "400":
+          description: Invalid payment signature or validation error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "409":
+          description: Transaction already processed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/admin/model-pricing:
+    post:
+      summary: Create a new LLM model pricing entry (admin)
+      tags:
+        - Admin - Model Pricing
+      security: *a1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                modelName:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                provider:
+                  type: string
+                  minLength: 1
+                  maxLength: 50
+                  default: openai
+                pricingTier:
+                  type: string
+                  enum:
+                    - batch
+                    - flex
+                    - standard
+                    - priority
+                  default: standard
+                inputUsdPricePerMillionTokens:
+                  type: number
+                  minimum: 0
+                outputUsdPricePerMillionTokens:
+                  type: number
+                  minimum: 0
+                cachedInputUsdPricePerMillionTokens:
+                  type: number
+                  nullable: true
+                  minimum: 0
+                description:
+                  type: string
+                  maxLength: 500
+                notes:
+                  type: string
+                  nullable: true
+                  maxLength: 1000
+                effectiveFrom:
+                  type: string
+                  format: date-time
+                createdBy:
+                  type: string
+                  nullable: true
+                lastUpdatedBy:
+                  type: string
+                  nullable: true
+              required:
+                - modelName
+                - inputUsdPricePerMillionTokens
+                - outputUsdPricePerMillionTokens
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      pricing:
+                        type: object
+                        additionalProperties:
+                          nullable: true
+                    required:
+                      - pricing
+                required:
+                  - success
+                  - data
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "403":
+          description: Forbidden — admin role required
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "409":
+          description: Model already has active pricing
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+    get:
+      summary: List all LLM model pricing entries (admin)
+      tags:
+        - Admin - Model Pricing
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+          required: false
+          name: provider
+          in: query
+        - schema:
+            type: string
+          required: false
+          name: modelName
+          in: query
+        - schema:
+            type: string
+            enum:
+              - batch
+              - flex
+              - standard
+              - priority
+          required: false
+          name: pricingTier
+          in: query
+        - schema:
+            type: string
+            enum:
+              - "true"
+              - "false"
+          required: false
+          name: isActive
+          in: query
+        - schema:
+            type: string
+            enum:
+              - "true"
+              - "false"
+          required: false
+          name: isLatest
+          in: query
+        - schema:
+            type: string
+            pattern: ^\d+$
+            default: "1"
+          required: false
+          name: page
+          in: query
+        - schema:
+            type: string
+            pattern: ^\d+$
+            default: "50"
+          required: false
+          name: limit
+          in: query
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      pricing:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties:
+                            nullable: true
+                      pagination:
+                        type: object
+                        additionalProperties:
+                          nullable: true
+                    required:
+                      - pricing
+                      - pagination
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "403":
+          description: Forbidden — admin role required
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/admin/model-pricing/{id}:
+    patch:
+      summary: Update model pricing (Type 2 SCD — creates new row)
+      tags:
+        - Admin - Model Pricing
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            example: pricing_550e8400-e29b-41d4-a716-446655440000
+          required: true
+          name: id
+          in: path
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                inputUsdPricePerMillionTokens:
+                  type: number
+                  minimum: 0
+                outputUsdPricePerMillionTokens:
+                  type: number
+                  minimum: 0
+                cachedInputUsdPricePerMillionTokens:
+                  type: number
+                  nullable: true
+                  minimum: 0
+                description:
+                  type: string
+                  maxLength: 500
+                notes:
+                  type: string
+                  nullable: true
+                  maxLength: 1000
+                isActive:
+                  type: boolean
+                isLatest:
+                  type: boolean
+                effectiveTo:
+                  type: string
+                  nullable: true
+                  format: date-time
+                lastUpdatedBy:
+                  type: string
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      pricing:
+                        type: object
+                        additionalProperties:
+                          nullable: true
+                    required:
+                      - pricing
+                required:
+                  - success
+                  - data
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "403":
+          description: Forbidden — admin role required
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+    delete:
+      summary: Delete a model pricing entry (admin)
+      tags:
+        - Admin - Model Pricing
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            example: pricing_550e8400-e29b-41d4-a716-446655440000
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                    required:
+                      - message
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "403":
+          description: Forbidden — admin role required
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/admin/system-config:
+    get:
+      summary: Get all system config values (admin)
+      tags:
+        - Admin - System Config
+      security: *a1
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    additionalProperties:
+                      nullable: true
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "403":
+          description: Forbidden — admin role required
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/admin/system-config/credits-multiplier:
+    post:
+      summary: Update credits multiplier (Type 2 SCD)
+      tags:
+        - Admin - System Config
+      security: *a1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                multiplier:
+                  type: number
+                  minimum: 0
+                  exclusiveMinimum: true
+              required:
+                - multiplier
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      multiplier:
+                        type: number
+                    required:
+                      - multiplier
+                required:
+                  - success
+                  - data
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "403":
+          description: Forbidden — admin role required
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/admin/system-config/credits-multiplier/history:
+    get:
+      summary: Get credits multiplier history (admin)
+      tags:
+        - Admin - System Config
+      security: *a1
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      history:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties:
+                            nullable: true
+                    required:
+                      - history
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "403":
+          description: Forbidden — admin role required
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/admin/system-config/default-credits:
+    post:
+      summary: Update default credits for new users (Type 2 SCD)
+      tags:
+        - Admin - System Config
+      security: *a1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                defaultCredits:
+                  type: number
+                  minimum: 0
+                  exclusiveMinimum: true
+              required:
+                - defaultCredits
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      defaultCredits:
+                        type: number
+                    required:
+                      - defaultCredits
+                required:
+                  - success
+                  - data
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "403":
+          description: Forbidden — admin role required
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/admin/system-config/default-credits/history:
+    get:
+      summary: Get default credits history (admin)
+      tags:
+        - Admin - System Config
+      security: *a1
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      history:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties:
+                            nullable: true
+                    required:
+                      - history
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "403":
+          description: Forbidden — admin role required
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/admin/credits/recharge:
+    post:
+      summary: Manually recharge credits for a user (admin)
+      tags:
+        - Admin - Credits
+      security: *a1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userId:
+                  type: string
+                  format: uuid
+                amount:
+                  type: number
+                  minimum: 0
+                  exclusiveMinimum: true
+                reason:
+                  type: string
+                  minLength: 1
+                  maxLength: 500
+              required:
+                - userId
+                - amount
+                - reason
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      newBalance:
+                        type: number
+                    required:
+                      - newBalance
+                required:
+                  - success
+                  - data
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "403":
+          description: Forbidden — admin role required
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/admin/credits/deduct:
+    post:
+      summary: Manually deduct credits from a user (admin)
+      tags:
+        - Admin - Credits
+      security: *a1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userId:
+                  type: string
+                  format: uuid
+                amount:
+                  type: number
+                  minimum: 0
+                  exclusiveMinimum: true
+                reason:
+                  type: string
+                  minLength: 1
+                  maxLength: 500
+              required:
+                - userId
+                - amount
+                - reason
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      newBalance:
+                        type: number
+                    required:
+                      - newBalance
+                required:
+                  - success
+                  - data
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "403":
+          description: Forbidden — admin role required
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "422":
+          description: Insufficient user balance
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/admin/credits/user/{userId}:
+    get:
+      summary: Get credits balance for a specific user (admin)
+      tags:
+        - Admin - Credits
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            example: user_550e8400-e29b-41d4-a716-446655440000
+          required: true
+          name: userId
+          in: path
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      balance:
+                        type: number
+                    required:
+                      - balance
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "403":
+          description: Forbidden — admin role required
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/admin/credits/user/{userId}/wallet-transaction-history:
+    get:
+      summary: Get wallet history for a specific user (admin)
+      tags:
+        - Admin - Credits
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            example: user_550e8400-e29b-41d4-a716-446655440000
+          required: true
+          name: userId
+          in: path
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      transactions:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties:
+                            nullable: true
+                    required:
+                      - transactions
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "403":
+          description: Forbidden — admin role required
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/admin/credits/wallet-transaction-history:
+    get:
+      summary: Get all wallet transactions across all users (admin)
+      tags:
+        - Admin - Credits
+      security: *a1
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      transactions:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties:
+                            nullable: true
+                    required:
+                      - transactions
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "403":
+          description: Forbidden — admin role required
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/admin/users:
+    get:
+      summary: List all users (admin)
+      tags:
+        - Admin - Users
+      security: *a1
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      users:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties:
+                            nullable: true
+                    required:
+                      - users
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "403":
+          description: Forbidden — admin role required
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+  /v1/admin/user-projects/{userId}:
+    get:
+      summary: Get all projects for a specific user (admin)
+      tags:
+        - Admin - Users
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+            example: user_550e8400-e29b-41d4-a716-446655440000
+          required: true
+          name: userId
+          in: path
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      projects:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties:
+                            nullable: true
+                    required:
+                      - projects
+                required:
+                  - success
+                  - data
+        "401":
+          description: Unauthorized — missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error
+        "403":
+          description: Forbidden — admin role required
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+                      details:
+                        nullable: true
+                    required:
+                      - code
+                      - message
+                required:
+                  - success
+                  - error

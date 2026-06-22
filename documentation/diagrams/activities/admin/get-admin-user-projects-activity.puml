@@ -1,0 +1,12 @@
+@startuml get-admin-user-projects-activity
+start
+:Receive GET /v1/admin/user-projects/:userId;
+:Verify JWT + Admin role;
+if (Authorized?) then (yes)
+  :SELECT user_projects JOIN candidate_papers\nWHERE user_id = userId AND is_deleted = false;
+  :Return 200 { projects[] };
+else (no)
+  :Return 401/403 Unauthorized;
+endif
+stop
+@enduml

@@ -1,0 +1,31 @@
+@startuml verify-payment-activity
+start
+:Receive POST /v1/payments/verify;
+:Verify JWT token;
+if (Token valid?) then (yes)
+  :Validate request body (Zod);
+  if (Valid?) then (yes)
+    :Verify HMAC signature;
+    if (Signature valid?) then (yes)
+      :SELECT money_transactions WHERE order_id;
+      if (Found and PENDING?) then (yes)
+        :BEGIN TRANSACTION;
+        :UPDATE money_transactions SET status=COMPLETED;
+        :UPDATE users.ai_credits_balance += credits;
+        :INSERT wallet_transactions (RAZORPAY_PURCHASE);
+        :COMMIT;
+        :Return 200 { newBalance, creditsAdded };
+      else (no)
+        :Return 404 Not Found / 409 Conflict;
+      endif
+    else (no)
+      :Return 400 Invalid Payment Signature;
+    endif
+  else (no)
+    :Return 400 Validation Error;
+  endif
+else (no)
+  :Return 401 Unauthorized;
+endif
+stop
+@enduml

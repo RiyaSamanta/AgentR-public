@@ -1,0 +1,247 @@
+/* pages/ProjectsPage/ProjectsPage.module.css */
+
+.page {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: var(--space-8);
+    gap: var(--space-4);
+}
+
+.header h1 {
+    color: var(--text-primary);
+    margin-bottom: var(--space-2);
+}
+
+.header p {
+    color: var(--text-secondary);
+}
+
+.controls {
+    margin-bottom: var(--space-6);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: var(--space-6);
+}
+
+.loading,
+.empty,
+.error {
+    text-align: center;
+    padding: var(--space-12) var(--space-4);
+}
+
+.loading p,
+.empty p,
+.error p {
+    color: var(--text-secondary);
+    margin: var(--space-4) 0;
+}
+
+.empty h2,
+.error h2 {
+    color: var(--text-primary);
+    margin-bottom: var(--space-2);
+}
+
+@media (max-width: 768px) {
+    .header {
+        flex-direction: column;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Toggle Styles */
+.controls {
+    display: flex;
+    gap: var(--space-4);
+    align-items: center;
+    margin-bottom: var(--space-6);
+}
+
+.viewToggle {
+    display: flex;
+    background-color: var(--color-gray-100);
+    padding: var(--space-1);
+    border-radius: var(--radius-base);
+    gap: var(--space-1);
+}
+
+.toggleBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-2);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    transition: all var(--transition-base);
+}
+
+.toggleBtnActive {
+    background-color: var(--bg-primary);
+    color: var(--color-primary-600);
+    box-shadow: var(--shadow-sm);
+}
+
+.toggleBtn:hover:not(.toggleBtnActive) {
+    color: var(--text-primary);
+    background-color: var(--color-gray-200);
+}
+
+/* List/Table View Styles */
+.tableContainer {
+    background: var(--bg-primary);
+    border: 1px solid var(--color-gray-200);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table th {
+    text-align: left;
+    padding: var(--space-4);
+    background-color: var(--color-gray-50);
+    color: var(--text-secondary);
+    font-weight: var(--font-medium);
+    font-size: var(--text-sm);
+    border-bottom: 1px solid var(--color-gray-200);
+}
+
+.table td {
+    padding: var(--space-4);
+    border-bottom: 1px solid var(--color-gray-100);
+    color: var(--text-primary);
+    font-size: var(--text-sm);
+}
+
+.table tr:last-child td {
+    border-bottom: none;
+}
+
+.table tr:hover {
+    background-color: var(--color-gray-50);
+}
+
+.projectName {
+    font-weight: var(--font-medium);
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+.projectName:hover {
+    color: var(--color-primary-600);
+}
+
+.tableActions {
+    display: flex;
+    gap: var(--space-2);
+}
+
+.actionBtn {
+    padding: var(--space-1);
+    color: var(--text-secondary);
+    border-radius: var(--radius-sm);
+    transition: all var(--transition-base);
+}
+
+.actionBtn:hover {
+    background-color: var(--color-gray-100);
+    color: var(--text-primary);
+}
+
+.deleteBtn:hover {
+    color: var(--color-error-600);
+    background-color: var(--color-error-50);
+}
+
+/* ========== Mobile Responsive ========== */
+
+/* Tablet and below */
+@media (max-width: 768px) {
+    .header {
+        flex-direction: column;
+        gap: var(--space-4);
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-4);
+    }
+
+    .controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    /* Make table horizontally scrollable on mobile */
+    .tableContainer {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .table {
+        min-width: 600px;
+        /* Prevent table from shrinking too much */
+    }
+}
+
+/* Mobile only */
+@media (max-width: 640px) {
+    .page {
+        padding: var(--space-4);
+    }
+
+    .header {
+        margin-bottom: var(--space-6);
+    }
+
+    .header h1 {
+        font-size: var(--text-2xl);
+    }
+
+    .grid {
+        gap: var(--space-3);
+    }
+
+    .viewToggle {
+        width: 100%;
+        justify-content: space-around;
+    }
+
+    .toggleBtn {
+        flex: 1;
+        min-height: var(--touch-target-min);
+        /* Ensure touch-friendly */
+    }
+
+    .table th,
+    .table td {
+        padding: var(--space-3);
+        font-size: var(--text-xs);
+    }
+
+    .tableActions {
+        flex-direction: column;
+        gap: var(--space-1);
+    }
+
+    .actionBtn {
+        min-height: var(--touch-target-min);
+        min-width: var(--touch-target-min);
+    }
+}

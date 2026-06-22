@@ -1,0 +1,7 @@
+/* Vite entry styles — defer to globals.css / variables.css for all theming */
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}

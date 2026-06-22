@@ -1,0 +1,17 @@
+@startuml create-model-pricing-sequence
+actor Admin
+participant "API Server" as API
+database "PostgreSQL" as DB
+
+Admin -> API: POST /v1/admin/model-pricing\nAuthorization: Bearer <admin_token>\n{ modelName, inputCostPer1k, outputCostPer1k, ... }
+API -> API: Verify JWT + Admin role
+API -> API: Validate request body (Zod)
+API -> DB: SELECT FROM llm_model_pricing\nWHERE model_name = modelName AND is_active = true
+alt Model already exists
+  API --> Admin: 409 Conflict
+else New model
+  API -> DB: INSERT INTO llm_model_pricing\n{ modelName, costs, is_active=true,\neffective_from=NOW(), created_by=userId }
+  DB --> Admin: Created pricing record
+  API --> Admin: 201 Created { success: true, data: { pricing } }
+end
+@enduml

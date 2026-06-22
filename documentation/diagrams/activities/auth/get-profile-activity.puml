@@ -1,0 +1,12 @@
+@startuml get-profile-activity
+start
+:Receive GET /v1/auth/profile;
+:Verify JWT token;
+if (Token valid?) then (yes)
+  :SELECT user by id FROM users;
+  :Return 200 { user };
+else (no)
+  :Return 401 Unauthorized;
+endif
+stop
+@enduml

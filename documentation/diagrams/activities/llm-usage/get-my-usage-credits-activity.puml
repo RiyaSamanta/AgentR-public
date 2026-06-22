@@ -1,0 +1,15 @@
+@startuml get-my-usage-credits-activity
+start
+:Receive GET /v1/llm-usage/my-usage-credits;
+:Verify JWT token;
+if (Token valid?) then (yes)
+  :Parse optional date range query params;
+  :SELECT llm_usage_logs WHERE user_id AND date range;
+  :SELECT active credits_multiplier_history rate;
+  :Convert USD cost to AI Credits using rate;
+  :Return 200 { usage, totalCredits };
+else (no)
+  :Return 401 Unauthorized;
+endif
+stop
+@enduml

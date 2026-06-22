@@ -1,0 +1,12 @@
+@startuml get-user-wallet-history-activity
+start
+:Receive GET /v1/admin/credits/user/:userId/wallet-transaction-history;
+:Verify JWT + Admin role;
+if (Authorized?) then (yes)
+  :SELECT wallet_transactions WHERE user_id = userId\nORDER BY created_at DESC;
+  :Return 200 { transactions[] };
+else (no)
+  :Return 401/403 Unauthorized;
+endif
+stop
+@enduml

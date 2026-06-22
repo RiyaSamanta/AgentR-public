@@ -1,0 +1,20 @@
+@startuml update-default-credits-activity
+start
+:Receive POST /v1/admin/system-config/default-credits;
+:Verify JWT + Admin role;
+if (Authorized?) then (yes)
+  :Validate request body (Zod);
+  if (Valid?) then (yes)
+    :BEGIN TRANSACTION (Type 2 SCD);
+    :UPDATE current row: is_active=false, effective_to=NOW();
+    :INSERT new row: defaultCredits, is_active=true, effective_from=NOW();
+    :COMMIT;
+    :Return 200 { defaultCredits };
+  else (no)
+    :Return 400 Validation Error;
+  endif
+else (no)
+  :Return 401/403 Unauthorized;
+endif
+stop
+@enduml

@@ -1,0 +1,11 @@
+@startuml get-papers-list-sequence
+actor User
+participant "API Server" as API
+database "PostgreSQL" as DB
+
+User -> API: GET /v1/user-projects/:projectId/papers\nAuthorization: Bearer <token>
+API -> API: Verify JWT token
+API -> DB: SELECT * FROM candidate_papers\nWHERE project_id = projectId\nAND is_deleted = false\nORDER BY created_at DESC
+DB --> API: Papers list
+API --> User: 200 OK { success: true, data: { papers[] } }
+@enduml

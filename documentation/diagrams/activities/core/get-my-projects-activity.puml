@@ -1,0 +1,12 @@
+@startuml get-my-projects-activity
+start
+:Receive GET /v1/user-projects/my-projects;
+:Verify JWT token;
+if (Token valid?) then (yes)
+  :SELECT user_projects WHERE user_id AND is_deleted=false;
+  :Return 200 { projects[] };
+else (no)
+  :Return 401 Unauthorized;
+endif
+stop
+@enduml

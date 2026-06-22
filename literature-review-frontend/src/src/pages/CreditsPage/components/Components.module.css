@@ -1,0 +1,369 @@
+.tableCard {
+    padding: var(--space-6);
+}
+
+.tableCard h3 {
+    font-size: var(--text-lg);
+    font-weight: var(--font-semibold);
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.sortableHeader {
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.2s;
+}
+
+.sortableHeader:hover {
+    background-color: var(--bg-hover);
+}
+
+.headerCell {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.activeSortIcon {
+    color: var(--color-primary);
+}
+
+.inactiveSortIcon {
+    opacity: 0.3;
+}
+
+.pageSizeControl {
+    display: flex;
+    align-items: center;
+}
+
+.pageSizeSelect {
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-size: var(--text-sm);
+    cursor: pointer;
+}
+
+.pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: var(--space-4);
+    margin-top: var(--space-4);
+    border-top: 1px solid var(--border-color);
+}
+
+.paginationInfo {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+}
+
+.paginationButtons {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.pageIndicator {
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+    color: var(--text-primary);
+}
+
+.tableContainer {
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+}
+
+.table th {
+    text-align: left;
+    padding: var(--space-3);
+    color: var(--text-secondary);
+    font-weight: var(--font-medium);
+    border-bottom: 1px solid var(--border-color);
+    white-space: nowrap;
+}
+
+.table td {
+    padding: var(--space-3);
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.table tr:last-child td {
+    border-bottom: none;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    font-size: var(--text-xs);
+    font-weight: var(--font-medium);
+    text-transform: capitalize;
+}
+
+.badgeSuccess {
+    background-color: var(--color-success-100);
+    color: var(--color-success-700);
+}
+
+.badgeError {
+    background-color: var(--color-error-100);
+    color: var(--color-error-700);
+}
+
+.amountPositive {
+    color: var(--color-success-600);
+    font-weight: var(--font-semibold);
+}
+
+.amountNegative {
+    color: var(--text-primary);
+}
+
+.emptyRow {
+    text-align: center;
+    color: var(--text-tertiary);
+    padding: var(--space-6) !important;
+}
+
+/* Usage Breakdown Styles */
+.breakdownContainer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+}
+
+.projectSection {
+    margin-bottom: var(--space-4);
+}
+
+.projectHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-3) var(--space-4);
+    background-color: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-2);
+}
+
+.projectName {
+    font-weight: var(--font-medium);
+    color: var(--text-primary);
+}
+
+.projectCost {
+    font-family: var(--font-mono);
+    font-weight: var(--font-semibold);
+    color: var(--text-primary);
+}
+
+.paperList {
+    padding-left: var(--space-4);
+}
+
+.paperItem {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-2) var(--space-4);
+    border-bottom: 1px solid var(--border-color);
+    font-size: var(--text-sm);
+}
+
+.paperItem:last-child {
+    border-bottom: none;
+}
+
+.paperTitle {
+    color: var(--text-secondary);
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-right: var(--space-4);
+}
+
+/* Usage Breakdown Accordion Specifics */
+.controlsHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-4);
+    flex-wrap: wrap;
+    gap: var(--space-4);
+}
+
+.searchWrapper {
+    width: 300px;
+    max-width: 100%;
+}
+
+.accordionList {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.accordionTitle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding-right: var(--space-4);
+}
+
+.projectTitle {
+    font-weight: var(--font-semibold);
+    color: var(--text-primary);
+}
+
+.projectTotalCost {
+    font-family: monospace;
+    font-weight: var(--font-medium);
+    color: var(--color-primary);
+}
+
+.innerTable {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+}
+
+.innerTable th {
+    text-align: left;
+    padding: var(--space-2);
+    color: var(--text-tertiary);
+    font-weight: var(--font-medium);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.innerTable td {
+    padding: var(--space-2);
+    border-bottom: 1px solid var(--bg-secondary);
+    color: var(--text-secondary);
+}
+
+.innerTable tr:last-child td {
+    border-bottom: none;
+}
+
+.emptyState {
+    text-align: center;
+    padding: var(--space-8);
+    color: var(--text-tertiary);
+    font-style: italic;
+    background-color: var(--bg-secondary);
+    border-radius: var(--radius-md);
+}
+
+/* ========== Mobile Responsive ========== */
+
+@media (max-width: 768px) {
+    .tableCard {
+        padding: var(--space-4);
+    }
+
+    .controlsHeader {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .searchWrapper {
+        width: 100%;
+    }
+
+    .pagination {
+        flex-direction: column;
+        gap: var(--space-3);
+        align-items: stretch;
+    }
+
+    .paginationButtons {
+        justify-content: space-between;
+        width: 100%;
+    }
+
+    .tableContainer {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .table {
+        min-width: 600px;
+    }
+}
+
+@media (max-width: 640px) {
+    .tableCard {
+        padding: var(--space-3);
+    }
+
+    .tableCard h3 {
+        font-size: var(--text-base);
+    }
+
+    .table th,
+    .table td {
+        padding: var(--space-2);
+        font-size: var(--text-xs);
+    }
+
+    .projectHeader {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-2);
+    }
+
+    .projectTitle {
+        font-size: var(--text-sm);
+    }
+
+    .projectTotalCost {
+        font-size: var(--text-sm);
+    }
+
+    .paperItem {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-1);
+        padding: var(--space-3);
+    }
+
+    .paperTitle {
+        white-space: normal;
+        word-break: break-word;
+    }
+
+    .innerTable th,
+    .innerTable td {
+        padding: var(--space-1);
+        font-size: var(--text-xs);
+    }
+
+    .pageSizeControl {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-2);
+    }
+
+    .paginationInfo {
+        font-size: var(--text-xs);
+    }
+
+    .pageIndicator {
+        font-size: var(--text-xs);
+    }
+}

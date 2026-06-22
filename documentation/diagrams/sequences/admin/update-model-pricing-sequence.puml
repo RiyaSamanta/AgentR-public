@@ -1,0 +1,20 @@
+@startuml update-model-pricing-sequence
+actor Admin
+participant "API Server" as API
+database "PostgreSQL" as DB
+
+Admin -> API: PATCH /v1/admin/model-pricing/:id\nAuthorization: Bearer <admin_token>\n{ inputCostPer1k, outputCostPer1k, ... }
+API -> API: Verify JWT + Admin role
+API -> API: Validate request body (Zod)
+API -> DB: SELECT FROM llm_model_pricing WHERE id
+alt Not found
+  API --> Admin: 404 Not Found
+else Found (Type 2 SCD update)
+  API -> DB: BEGIN TRANSACTION
+  API -> DB: UPDATE llm_model_pricing\nSET is_active=false, effective_to=NOW()\nWHERE id = pricingId (deactivate old row)
+  API -> DB: INSERT INTO llm_model_pricing\n{ same model_name, new costs, is_active=true,\neffective_from=NOW(), last_updated_by=userId }
+  API -> DB: COMMIT
+  DB --> API: New pricing record
+  API --> Admin: 200 OK { success: true, data: { pricing } }
+end
+@enduml

@@ -1,0 +1,11 @@
+@startuml get-admin-users-sequence
+actor Admin
+participant "API Server" as API
+database "PostgreSQL" as DB
+
+Admin -> API: GET /v1/admin/users\nAuthorization: Bearer <admin_token>
+API -> API: Verify JWT + Admin role
+API -> DB: SELECT users JOIN user_profiles\nORDER BY created_at DESC
+DB --> API: User list with profile info
+API --> Admin: 200 OK { success: true, data: { users[] } }
+@enduml

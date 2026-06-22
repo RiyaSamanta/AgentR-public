@@ -1,0 +1,22 @@
+@startuml create-order-activity
+start
+:Receive POST /v1/payments/create-order;
+:Verify JWT token;
+if (Token valid?) then (yes)
+  :Validate request body (Zod);
+  if (Valid?) then (yes)
+    :Call Razorpay API: create order;
+    if (Razorpay success?) then (yes)
+      :INSERT money_transactions (PENDING);
+      :Return 200 { orderId, amount, currency, key };
+    else (no)
+      :Return 502 Payment Gateway Error;
+    endif
+  else (no)
+    :Return 400 Validation Error;
+  endif
+else (no)
+  :Return 401 Unauthorized;
+endif
+stop
+@enduml

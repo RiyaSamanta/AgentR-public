@@ -1,0 +1,22 @@
+@startuml admin-deduct-credits-sequence
+actor Admin
+participant "API Server" as API
+database "PostgreSQL" as DB
+
+Admin -> API: POST /v1/admin/credits/deduct\nAuthorization: Bearer <admin_token>\n{ userId, amount, reason }
+API -> API: Verify JWT + Admin role
+API -> API: Validate request body (Zod)
+API -> DB: SELECT ai_credits_balance FROM users WHERE id = userId
+alt User not found
+  API --> Admin: 404 Not Found
+else Insufficient balance
+  API --> Admin: 422 Insufficient Credits
+else Sufficient balance
+  API -> DB: BEGIN TRANSACTION
+  API -> DB: UPDATE users\nSET ai_credits_balance -= amount\nWHERE id = userId
+  API -> DB: INSERT INTO wallet_transactions\n{ userId, type: ADMIN_DEDUCT, amount, reason }
+  API -> DB: COMMIT
+  DB --> API: Updated balance
+  API --> Admin: 200 OK { success: true, data: { newBalance } }
+end
+@enduml

@@ -1,0 +1,102 @@
+.page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--bg-secondary);
+    padding: var(--space-4);
+}
+
+.container {
+    width: 100%;
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+}
+
+.brandWrapper {
+    display: flex;
+    justify-content: center;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    text-decoration: none;
+}
+
+.logoIcon {
+    width: 40px;
+    height: 40px;
+    background-color: var(--color-primary-50);
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.brandName {
+    font-size: var(--text-2xl);
+    font-weight: var(--font-bold);
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.card {
+    padding: var(--space-8);
+    box-shadow: var(--shadow-xl);
+    border-top: 4px solid var(--color-primary-600);
+}
+
+.header {
+    text-align: center;
+    margin-bottom: var(--space-6);
+}
+
+.title {
+    font-size: var(--text-xl);
+    font-weight: var(--font-bold);
+    color: var(--text-primary);
+    margin: 0 0 var(--space-2) 0;
+}
+
+.subtitle {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+/* ========== Mobile Responsive ========== */
+
+@media (max-width: 640px) {
+    .page {
+        padding: var(--space-3);
+    }
+
+    .container {
+        gap: var(--space-4);
+    }
+
+    .card {
+        padding: var(--space-5);
+    }
+
+    .logoIcon {
+        width: 32px;
+        height: 32px;
+    }
+
+    .brandName {
+        font-size: var(--text-xl);
+    }
+
+    .title {
+        font-size: var(--text-lg);
+    }
+
+    .subtitle {
+        font-size: var(--text-xs);
+    }
+}

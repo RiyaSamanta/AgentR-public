@@ -1,0 +1,12 @@
+@startuml get-admin-users-activity
+start
+:Receive GET /v1/admin/users;
+:Verify JWT + Admin role;
+if (Authorized?) then (yes)
+  :SELECT users JOIN user_profiles\nORDER BY created_at DESC;
+  :Return 200 { users[] };
+else (no)
+  :Return 401/403 Unauthorized;
+endif
+stop
+@enduml

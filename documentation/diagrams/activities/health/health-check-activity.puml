@@ -1,0 +1,12 @@
+@startuml health-check-activity
+start
+:Receive GET /v1/health;
+:Ping PostgreSQL (SELECT 1);
+:Ping Redis (PING/PONG);
+if (All systems up?) then (yes)
+  :Return 200 { status: "healthy", db: "up", redis: "up", uptime };
+else (no)
+  :Return 503 Service Unavailable\n{ status: "degraded", failing components };
+endif
+stop
+@enduml

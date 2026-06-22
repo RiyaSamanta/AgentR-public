@@ -1,0 +1,15 @@
+@startuml get-admin-dashboard-activity
+start
+:Receive GET /v1/llm-usage/admin/dashboard;
+:Verify JWT token + Admin role;
+if (Authorized?) then (yes)
+  :Query active users count (this month);
+  :Query 3-month cost/calls trend;
+  :Query top 5 users by cost this month;
+  :Query stage cost breakdown (Stage 1/2/3) this month;
+  :Return 200 { activeUsers, trend, top5Users, stageBreakdown };
+else (no)
+  :Return 401/403 Unauthorized;
+endif
+stop
+@enduml

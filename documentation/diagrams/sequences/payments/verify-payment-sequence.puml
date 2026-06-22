@@ -1,0 +1,22 @@
+@startuml verify-payment-sequence
+actor User
+participant "API Server" as API
+database "PostgreSQL" as DB
+
+User -> API: POST /v1/payments/verify\nAuthorization: Bearer <token>\n{ razorpay_order_id, razorpay_payment_id, razorpay_signature }
+API -> API: Verify JWT token
+API -> API: Validate request body (Zod)
+API -> API: Verify HMAC signature\n(razorpay_order_id + "|" + razorpay_payment_id\nsigned with Razorpay secret)
+alt Signature invalid
+  API --> User: 400 Invalid payment signature
+else Signature valid
+  API -> DB: SELECT money_transactions\nWHERE order_id = razorpay_order_id
+  alt Transaction not found or already processed
+    API --> User: 404 / 409 Conflict
+  else Valid pending transaction
+    API -> DB: BEGIN TRANSACTION\nUPDATE money_transactions SET status=COMPLETED\nUPDATE users SET ai_credits_balance += credits\nINSERT INTO wallet_transactions (RAZORPAY_PURCHASE)\nCOMMIT
+    DB --> API: Updated records
+    API --> User: 200 OK { success: true, data: { newBalance, creditsAdded } }
+  end
+end
+@enduml

@@ -1,0 +1,16 @@
+@startuml get-project-by-id-activity
+start
+:Receive GET /v1/user-projects/:projectId;
+:Verify JWT token;
+if (Token valid?) then (yes)
+  :SELECT user_projects WHERE id AND user_id AND is_deleted=false;
+  if (Found?) then (yes)
+    :Return 200 { project };
+  else (no)
+    :Return 404 Not Found;
+  endif
+else (no)
+  :Return 401 Unauthorized;
+endif
+stop
+@enduml

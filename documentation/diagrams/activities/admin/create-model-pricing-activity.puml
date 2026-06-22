@@ -1,0 +1,22 @@
+@startuml create-model-pricing-activity
+start
+:Receive POST /v1/admin/model-pricing;
+:Verify JWT + Admin role;
+if (Authorized?) then (yes)
+  :Validate request body (Zod);
+  if (Valid?) then (yes)
+    :SELECT llm_model_pricing WHERE model_name AND is_active=true;
+    if (Already exists?) then (yes)
+      :Return 409 Conflict;
+    else (no)
+      :INSERT llm_model_pricing (is_active=true);
+      :Return 201 Created { pricing };
+    endif
+  else (no)
+    :Return 400 Validation Error;
+  endif
+else (no)
+  :Return 401/403 Unauthorized;
+endif
+stop
+@enduml

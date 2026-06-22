@@ -1,0 +1,25 @@
+@startuml admin-recharge-credits-activity
+start
+:Receive POST /v1/admin/credits/recharge;
+:Verify JWT + Admin role;
+if (Authorized?) then (yes)
+  :Validate request body (Zod);
+  if (Valid?) then (yes)
+    :SELECT users WHERE id = userId;
+    if (User found?) then (yes)
+      :BEGIN TRANSACTION;
+      :UPDATE users.ai_credits_balance += amount;
+      :INSERT wallet_transactions (ADMIN_RECHARGE);
+      :COMMIT;
+      :Return 200 { newBalance };
+    else (no)
+      :Return 404 Not Found;
+    endif
+  else (no)
+    :Return 400 Validation Error;
+  endif
+else (no)
+  :Return 401/403 Unauthorized;
+endif
+stop
+@enduml

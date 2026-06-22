@@ -1,0 +1,12 @@
+@startuml get-my-usage-sequence
+actor User
+participant "API Server" as API
+database "PostgreSQL" as DB
+
+User -> API: GET /v1/llm-usage/my-usage?startDate=...&endDate=...\nAuthorization: Bearer <token>
+API -> API: Verify JWT token
+API -> DB: SELECT * FROM llm_usage_logs\nWHERE user_id = userId\nAND created_at BETWEEN startDate AND endDate
+DB --> API: Usage records
+API -> API: Aggregate tokens, cost (USD)
+API --> User: 200 OK { success: true, data: { usage, totalCostUsd } }
+@enduml

@@ -1,0 +1,193 @@
+/* Global Styles */
+@import './reset.css';
+@import './variables.css';
+
+/* Unified font stack: Instrument Serif (display) · Inter (UI) · JetBrains Mono (code) */
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Poppins:wght@300;400;500;600;700&display=swap');
+
+body {
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    font-weight: var(--font-normal);
+    line-height: var(--leading-normal);
+    color: var(--text-primary);
+    background-color: var(--bg-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Typography */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-family: var(--font-display);
+    font-weight: var(--font-semibold);
+    line-height: var(--leading-tight);
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
+}
+
+h1 {
+    font-size: var(--text-4xl);
+}
+
+h2 {
+    font-size: var(--text-3xl);
+}
+
+h3 {
+    font-size: var(--text-2xl);
+    font-weight: var(--font-semibold);
+}
+
+h4 {
+    font-size: var(--text-xl);
+    font-weight: var(--font-semibold);
+}
+
+h5 {
+    font-size: var(--text-lg);
+    font-weight: var(--font-medium);
+}
+
+h6 {
+    font-size: var(--text-base);
+    font-weight: var(--font-medium);
+    color: var(--text-secondary);
+}
+
+code, pre, kbd {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+}
+
+/* Links */
+a {
+    color: var(--text-link);
+    transition: color var(--transition-base);
+}
+
+a:hover {
+    color: var(--text-link-hover);
+}
+
+/* Focus visible */
+*:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+}
+
+/* Container */
+.container {
+    max-width: var(--container-max-width);
+    margin: 0 auto;
+    padding: 0 var(--container-padding);
+}
+
+/* Utility classes */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+}
+
+/* ========== Responsive Design ========== */
+
+/* Mobile First: Base styles above are for mobile */
+
+/* Small devices (landscape phones, 640px and up) */
+@media (max-width: 640px) {
+
+    /* Typography scaling for small mobile */
+    h1 {
+        font-size: var(--text-2xl);
+        /* 24px */
+    }
+
+    h2 {
+        font-size: var(--text-xl);
+        /* 20px */
+    }
+
+    h3 {
+        font-size: var(--text-lg);
+        /* 18px */
+    }
+
+    h4 {
+        font-size: var(--text-base);
+        /* 16px */
+    }
+
+    /* Tighter container padding on mobile */
+    .container {
+        padding: 0 var(--space-3);
+        /* 12px */
+    }
+
+    /* Reduce body font size slightly on very small screens */
+    body {
+        font-size: var(--text-sm);
+        /* 14px */
+    }
+}
+
+/* Medium devices (tablets, 768px and up) */
+@media (min-width: 768px) and (max-width: 1023px) {
+    h1 {
+        font-size: var(--text-3xl);
+        /* 30px */
+    }
+
+    h2 {
+        font-size: var(--text-2xl);
+        /* 24px */
+    }
+
+    .container {
+        padding: 0 var(--space-5);
+        /* 20px */
+    }
+}
+
+/* Large devices (desktops, 1024px and up) */
+@media (min-width: 1024px) {
+
+    /* Use default sizes from variables */
+    .container {
+        padding: 0 var(--space-6);
+        /* 24px */
+    }
+}
+
+/* Responsive utilities */
+@media (max-width: 767px) {
+    .hide-mobile {
+        display: none !important;
+    }
+}
+
+@media (min-width: 768px) {
+    .hide-desktop {
+        display: none !important;
+    }
+
+    .show-mobile {
+        display: none !important;
+    }
+}
+
+@media (max-width: 767px) {
+    .show-mobile {
+        display: block !important;
+    }
+}

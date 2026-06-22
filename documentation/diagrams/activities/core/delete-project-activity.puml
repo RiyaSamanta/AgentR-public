@@ -1,0 +1,19 @@
+@startuml delete-project-activity
+start
+:Receive DELETE /v1/user-projects/:projectId;
+:Verify JWT token;
+if (Token valid?) then (yes)
+  :SELECT project WHERE id AND user_id AND is_deleted=false;
+  if (Found?) then (yes)
+    :Soft delete: UPDATE user_projects is_deleted=true;
+    :Cascade soft delete: UPDATE candidate_papers is_deleted=true;
+    :Mark logs: UPDATE llm_usage_logs is_deleted=true;
+    :Return 200 OK;
+  else (no)
+    :Return 404 Not Found;
+  endif
+else (no)
+  :Return 401 Unauthorized;
+endif
+stop
+@enduml

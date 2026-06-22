@@ -1,0 +1,13 @@
+@startuml health-check-sequence
+actor Client
+participant "API Server" as API
+database "PostgreSQL" as DB
+queue "Redis" as Redis
+
+Client -> API: GET /v1/health
+API -> DB: SELECT 1 (ping)
+DB --> API: OK
+API -> Redis: PING
+Redis --> API: PONG
+API --> Client: 200 OK { success: true, data: { status: "healthy", db: "up", redis: "up", uptime } }
+@enduml

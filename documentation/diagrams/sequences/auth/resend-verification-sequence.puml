@@ -1,0 +1,18 @@
+@startuml resend-verification-sequence
+actor User
+participant "API Server" as API
+participant "Auth Service" as SVC
+database "PostgreSQL" as DB
+queue "email-queue" as Queue
+
+User -> API: POST /v1/auth/resend-verification\n{ email }
+API -> SVC: resendVerification(email)
+SVC -> DB: SELECT * FROM users WHERE email = ?
+alt User not found or already verified
+  API --> User: 400 Bad Request
+else User found and unverified
+  SVC -> DB: INSERT INTO email_verification_tokens\n(token, expires_at)
+  SVC -> Queue: Enqueue SEND_EMAIL job\n(verification email)
+  API --> User: 200 OK { message: "Verification email sent" }
+end
+@enduml

@@ -1,0 +1,11 @@
+@startuml get-all-users-billing-sequence
+actor Admin
+participant "API Server" as API
+database "PostgreSQL" as DB
+
+Admin -> API: GET /v1/llm-usage/admin/all-users?startDate=...&endDate=...\nAuthorization: Bearer <admin_token>
+API -> API: Verify JWT + Admin role
+API -> DB: SELECT user_id, email, SUM(cost_usd)\nFROM llm_usage_logs JOIN users\nWHERE created_at BETWEEN dates\nGROUP BY user_id
+DB --> API: Per-user billing summary
+API --> Admin: 200 OK { success: true, data: { users[], totalCostUsd } }
+@enduml

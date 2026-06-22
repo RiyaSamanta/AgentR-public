@@ -1,0 +1,12 @@
+@startuml logout-activity
+start
+:Receive POST /v1/auth/logout;
+:Validate { refreshToken } (Zod);
+if (Valid?) then (yes)
+  :UPDATE refresh_tokens SET revoked_at = NOW();
+  :Return 200 OK;
+else (no)
+  :Return 400 Validation Error;
+endif
+stop
+@enduml

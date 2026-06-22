@@ -1,0 +1,11 @@
+@startuml get-monthly-all-users-sequence
+actor Admin
+participant "API Server" as API
+database "PostgreSQL" as DB
+
+Admin -> API: GET /v1/llm-usage/admin/monthly\nAuthorization: Bearer <admin_token>
+API -> API: Verify JWT + Admin role
+API -> DB: SELECT user_id, year, month, SUM(cost_usd)\nFROM llm_usage_logs JOIN users\nGROUP BY user_id, year, month\nORDER BY year DESC, month DESC
+DB --> API: Monthly rows per user
+API --> Admin: 200 OK { success: true, data: { rows[] } }
+@enduml

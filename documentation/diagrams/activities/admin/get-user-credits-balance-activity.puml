@@ -1,0 +1,16 @@
+@startuml get-user-credits-balance-activity
+start
+:Receive GET /v1/admin/credits/user/:userId;
+:Verify JWT + Admin role;
+if (Authorized?) then (yes)
+  :SELECT ai_credits_balance FROM users WHERE id = userId;
+  if (Found?) then (yes)
+    :Return 200 { balance };
+  else (no)
+    :Return 404 Not Found;
+  endif
+else (no)
+  :Return 401/403 Unauthorized;
+endif
+stop
+@enduml

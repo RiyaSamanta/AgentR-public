@@ -1,0 +1,221 @@
+/* Table Styles */
+.tableContainer {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--text-sm);
+}
+
+.table th {
+    text-align: left;
+    padding: var(--space-3) var(--space-2);
+    background-color: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-weight: var(--font-medium);
+    border-bottom: 2px solid var(--color-gray-200);
+    /* Thicker border for sticky header */
+    text-transform: uppercase;
+    font-size: var(--text-xs);
+    letter-spacing: 0.05em;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    /* Subtle shadow for separation */
+    white-space: normal;
+    /* Allow headers to wrap */
+    vertical-align: bottom;
+}
+
+.headerCell {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    user-select: none;
+}
+
+.activeSortIcon {
+    color: var(--primary-600);
+}
+
+.inactiveSortIcon {
+    color: var(--color-gray-300);
+    opacity: 0.5;
+}
+
+.tableControls {
+    display: flex;
+    justify-content: flex-end;
+    /* Move to right for better standard layout */
+    align-items: center;
+    margin-bottom: var(--space-3);
+    padding: 0 var(--space-1);
+}
+
+.pageSizeControl {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    background-color: var(--bg-primary);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-gray-200);
+}
+
+.pageSizeSelect {
+    padding: var(--space-1) var(--space-6) var(--space-1) var(--space-2);
+    /* Extra padding for arrow */
+    border: none;
+    background-color: transparent;
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+    color: var(--text-primary);
+    cursor: pointer;
+    outline: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 0 center;
+    background-repeat: no-repeat;
+    background-size: 1.5em 1.5em;
+}
+
+.pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-3) var(--space-4);
+    border-top: 1px solid var(--color-gray-200);
+    background-color: var(--bg-primary);
+    border-bottom-left-radius: var(--radius-lg);
+    border-bottom-right-radius: var(--radius-lg);
+}
+
+.paginationInfo {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+}
+
+.paginationButtons {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.pageIndicator {
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+    color: var(--text-primary);
+    min-width: 80px;
+    text-align: center;
+}
+
+.table td {
+    padding: var(--space-3) var(--space-2);
+    border-bottom: 1px solid var(--color-gray-100);
+    vertical-align: middle;
+    color: var(--text-primary);
+    font-size: var(--text-sm);
+}
+
+.table tr:last-child td {
+    border-bottom: none;
+}
+
+.table tr:hover td {
+    background-color: var(--bg-secondary);
+}
+
+/* Column Specifics */
+.titleCell {
+    font-weight: var(--font-medium);
+    min-width: 200px;
+    max-width: 400px;
+    /* Prevent title from expanding table too much */
+}
+
+.clickableRow {
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.status {
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    font-weight: var(--font-semibold);
+    white-space: nowrap;
+    display: inline-block;
+}
+
+.statusSuccess {
+    background-color: var(--color-success-50);
+    color: var(--color-success-700);
+}
+
+.statusProcessing {
+    background-color: var(--color-info-50);
+    color: var(--color-info-700);
+}
+
+.statusError {
+    background-color: var(--color-error-50);
+    color: var(--color-error-700);
+}
+
+.statusPending {
+    background-color: var(--color-warning-50);
+    color: var(--color-warning-700);
+}
+
+.actionsCell {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.cellLink {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--text-link);
+    text-decoration: none;
+}
+
+.cellLink:hover {
+    text-decoration: underline;
+}
+
+.deleteBtn {
+    color: var(--text-tertiary);
+}
+
+.deleteBtn:hover {
+    color: var(--color-error-600);
+    background-color: var(--color-error-50);
+}
+
+/* Loading/Empty States */
+.loading,
+.empty,
+.error {
+    text-align: center;
+    padding: var(--space-8);
+    color: var(--text-secondary);
+}
+
+.empty {
+    background-color: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    border: 1px dashed var(--color-gray-300);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+}

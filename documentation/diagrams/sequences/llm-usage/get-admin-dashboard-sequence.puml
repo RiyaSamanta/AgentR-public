@@ -1,0 +1,14 @@
+@startuml get-admin-dashboard-sequence
+actor Admin
+participant "API Server" as API
+database "PostgreSQL" as DB
+
+Admin -> API: GET /v1/llm-usage/admin/dashboard\nAuthorization: Bearer <admin_token>
+API -> API: Verify JWT + Admin role
+API -> DB: COUNT DISTINCT user_id FROM llm_usage_logs\nWHERE this month (active users)
+API -> DB: SUM cost_usd GROUP BY month\nLast 3 months (trend)
+API -> DB: SELECT user_id, SUM(cost_usd) FROM llm_usage_logs\nGROUP BY user_id ORDER BY cost DESC LIMIT 5 (top 5 users)
+API -> DB: SUM cost_usd GROUP BY llm_stage\nWHERE this month (stage breakdown)
+DB --> API: All aggregated results
+API --> Admin: 200 OK { success: true, data: { activeUsers, trend, top5Users, stageBreakdown } }
+@enduml

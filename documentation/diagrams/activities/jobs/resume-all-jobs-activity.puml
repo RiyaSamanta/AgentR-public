@@ -1,0 +1,21 @@
+@startuml resume-all-jobs-activity
+start
+:Receive POST /v1/jobs/resume-all;
+:Verify JWT token;
+if (Token valid?) then (yes)
+  :SELECT background_jobs WHERE status IN (FAILED, FAILED_NO_CREDITS);
+  if (Failed jobs found?) then (yes)
+    :For each failed job;
+    repeat
+      :UPDATE background_jobs SET status=PENDING;
+      :Re-enqueue job to BullMQ queue;
+    repeat while (More jobs?)
+    :Return 200 { resumedCount };
+  else (no)
+    :Return 200 { resumedCount: 0 };
+  endif
+else (no)
+  :Return 401 Unauthorized;
+endif
+stop
+@enduml

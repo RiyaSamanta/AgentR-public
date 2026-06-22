@@ -1,0 +1,16 @@
+@startuml resume-all-jobs-sequence
+actor User
+participant "API Server" as API
+database "PostgreSQL" as DB
+queue "Redis/BullMQ" as Queue
+
+User -> API: POST /v1/jobs/resume-all\nAuthorization: Bearer <token>
+API -> API: Verify JWT token
+API -> DB: SELECT * FROM background_jobs\nWHERE status IN (FAILED, FAILED_NO_CREDITS)\nAND user_id = userId
+DB --> API: Failed jobs list
+loop For each failed job
+  API -> DB: UPDATE background_jobs SET status = PENDING
+  API -> Queue: Re-enqueue job (project or paper queue)
+end
+API --> User: 200 OK { success: true, data: { resumedCount } }
+@enduml

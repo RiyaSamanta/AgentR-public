@@ -1,0 +1,27 @@
+@startuml admin-deduct-credits-activity
+start
+:Receive POST /v1/admin/credits/deduct;
+:Verify JWT + Admin role;
+if (Authorized?) then (yes)
+  :Validate request body (Zod);
+  if (Valid?) then (yes)
+    :SELECT ai_credits_balance FROM users WHERE id = userId;
+    if (User not found?) then (yes)
+      :Return 404 Not Found;
+    elseif (Insufficient balance?) then (yes)
+      :Return 422 Unprocessable Entity;
+    else (sufficient)
+      :BEGIN TRANSACTION;
+      :UPDATE users.ai_credits_balance -= amount;
+      :INSERT wallet_transactions (ADMIN_DEDUCT);
+      :COMMIT;
+      :Return 200 { newBalance };
+    endif
+  else (no)
+    :Return 400 Validation Error;
+  endif
+else (no)
+  :Return 401/403 Unauthorized;
+endif
+stop
+@enduml

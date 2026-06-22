@@ -1,0 +1,11 @@
+@startuml get-my-balance-sequence
+actor User
+participant "API Server" as API
+database "PostgreSQL" as DB
+
+User -> API: GET /v1/credits/my-balance\nAuthorization: Bearer <token>
+API -> API: Verify JWT token
+API -> DB: SELECT ai_credits_balance FROM users\nWHERE id = userId
+DB --> API: { aiCreditsBalance }
+API --> User: 200 OK { success: true, data: { balance: 85.50 } }
+@enduml

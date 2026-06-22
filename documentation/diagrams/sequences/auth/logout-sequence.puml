@@ -1,0 +1,9 @@
+@startuml logout-sequence
+actor User
+participant "API Server" as API
+database "PostgreSQL" as DB
+
+User -> API: POST /v1/auth/logout\n{ refreshToken }
+API -> DB: UPDATE refresh_tokens\nSET revoked_at = NOW()\nWHERE token = refreshToken
+API --> User: 200 OK { message: "Logged out" }
+@enduml

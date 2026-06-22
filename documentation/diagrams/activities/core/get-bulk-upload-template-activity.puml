@@ -1,0 +1,12 @@
+@startuml get-bulk-upload-template-activity
+start
+:Receive GET /v1/user-projects/papers/bulk-upload-template;
+:Verify JWT token;
+if (Token valid?) then (yes)
+  :Build CSV template (no DB access);
+  :Return 200 text/csv attachment;
+else (no)
+  :Return 401 Unauthorized;
+endif
+stop
+@enduml

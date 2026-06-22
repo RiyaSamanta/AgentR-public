@@ -1,0 +1,260 @@
+/* components/layout/AdminLayout/AdminLayout.module.css */
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+    background-color: var(--bg-secondary);
+}
+
+.sidebar {
+    width: 240px;
+    background-color: #1e1a16;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding: var(--space-6);
+    flex-shrink: 0;
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.sidebarHeader {
+    margin-bottom: var(--space-8);
+}
+
+.adminLogo {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.logoIcon {
+    width: 36px;
+    height: 36px;
+    background-color: var(--color-primary-600);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    flex-shrink: 0;
+}
+
+.logoTitle {
+    font-size: var(--text-lg);
+    color: var(--color-primary-300);
+    font-weight: var(--font-bold);
+    margin: 0;
+    letter-spacing: 0.01em;
+}
+
+.nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+}
+
+.nav::-webkit-scrollbar {
+    width: 4px;
+}
+
+.nav::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.nav::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.12);
+    border-radius: 4px;
+}
+
+.nav::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(255, 255, 255, 0.22);
+}
+
+.navLink {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    color: rgba(255, 255, 255, 0.55);
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+    transition: all var(--transition-base);
+    text-decoration: none;
+}
+
+.navLink:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.navLink.active {
+    background-color: var(--color-primary-600);
+    color: #fff;
+}
+
+.navLink.active:hover {
+    background-color: var(--color-primary-500);
+}
+
+/* ── Nav Group (Credits) ── */
+.navGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.navGroupHeader {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    color: rgba(255, 255, 255, 0.45);
+    font-size: var(--text-sm);
+    font-weight: var(--font-semibold);
+    letter-spacing: 0.02em;
+    user-select: none;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    width: 100%;
+    text-align: left;
+    border-radius: var(--radius-md);
+    transition: background-color var(--transition-base), color var(--transition-base);
+}
+
+.navGroupHeader:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.navGroupHeaderActive {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.navGroupLabel {
+    flex: 1;
+}
+
+.chevron {
+    transition: transform 220ms ease;
+    opacity: 0.6;
+}
+
+.chevronOpen {
+    transform: rotate(180deg);
+}
+
+.navSubItems {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-left: var(--space-6);
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    margin-left: calc(var(--space-3) + 10px);
+}
+
+.navSubLink {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    color: rgba(255, 255, 255, 0.5);
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+    text-decoration: none;
+    transition: all var(--transition-base);
+}
+
+.navSubLink:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.navSubLink.active {
+    background-color: var(--color-primary-600);
+    color: #fff;
+}
+
+.navSubLink.active:hover {
+    background-color: var(--color-primary-500);
+}
+
+.sidebarFooter {
+    margin-top: auto;
+    padding-top: var(--space-6);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.backLink {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    color: rgba(255, 255, 255, 0.5);
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+    text-decoration: none;
+    transition: all var(--transition-base);
+}
+
+.backLink:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.logoutBtn {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    color: var(--color-error-500);
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    width: 100%;
+    text-align: left;
+    transition: all var(--transition-base);
+}
+
+.logoutBtn:hover {
+    background-color: rgba(239, 68, 68, 0.12);
+    color: var(--color-error-400);
+}
+
+.main {
+    flex: 1;
+    padding: var(--space-8);
+    overflow-y: auto;
+    height: 100vh;
+}
+
+/* Override display font with Poppins for all admin content */
+.main h1,
+.main h2,
+.main h3,
+.main h4,
+.main h5,
+.main h6 {
+    font-family: 'Poppins', var(--font-sans);
+}
+
+.container {
+    max-width: var(--container-max-width);
+    margin: 0 auto;
+}

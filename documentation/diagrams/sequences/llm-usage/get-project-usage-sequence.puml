@@ -1,0 +1,12 @@
+@startuml get-project-usage-sequence
+actor User
+participant "API Server" as API
+database "PostgreSQL" as DB
+
+User -> API: GET /v1/llm-usage/project/:projectId?startDate=...\nAuthorization: Bearer <token>
+API -> API: Verify JWT token
+API -> DB: SELECT * FROM llm_usage_logs\nWHERE project_id = projectId\nAND created_at >= startDate
+DB --> API: Usage records
+API -> API: Aggregate tokens, cost (USD)
+API --> User: 200 OK { success: true, data: { usage, totalCostUsd } }
+@enduml

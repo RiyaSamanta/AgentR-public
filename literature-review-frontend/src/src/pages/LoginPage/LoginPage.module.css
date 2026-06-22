@@ -1,0 +1,94 @@
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.formActions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-4);
+}
+
+.rememberMe {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.forgotPassword a {
+    font-size: var(--text-sm);
+    color: var(--color-primary-600);
+    text-decoration: none;
+    font-weight: var(--font-medium);
+}
+
+.forgotPassword a:hover {
+    text-decoration: underline;
+}
+
+.footer {
+    text-align: center;
+    margin-top: var(--space-6);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--border-color);
+}
+
+.footer p {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+}
+
+.footer a {
+    color: var(--color-primary-600);
+    text-decoration: none;
+    font-weight: var(--font-medium);
+}
+
+.footer a:hover {
+    text-decoration: underline;
+}
+
+.errorBanner {
+    background-color: #fee2e2;
+    color: #ef4444;
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    text-align: center;
+}
+
+.successBanner {
+    background-color: #d1fae5;
+    color: #059669;
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    text-align: center;
+}
+
+/* ========== Mobile Responsive ========== */
+
+@media (max-width: 640px) {
+    .formActions {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-3);
+    }
+
+    .rememberMe {
+        font-size: var(--text-xs);
+    }
+
+    .forgotPassword a {
+        font-size: var(--text-xs);
+    }
+
+    .footer p {
+        font-size: var(--text-xs);
+    }
+}

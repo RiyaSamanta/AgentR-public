@@ -1,0 +1,11 @@
+@startuml get-admin-user-projects-sequence
+actor Admin
+participant "API Server" as API
+database "PostgreSQL" as DB
+
+Admin -> API: GET /v1/admin/user-projects/:userId\nAuthorization: Bearer <admin_token>
+API -> API: Verify JWT + Admin role
+API -> DB: SELECT user_projects JOIN candidate_papers\nWHERE user_id = userId AND is_deleted = false
+DB --> API: Projects with paper counts and LLM usage
+API --> Admin: 200 OK { success: true, data: { projects[] } }
+@enduml

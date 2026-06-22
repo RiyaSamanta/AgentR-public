@@ -1,0 +1,12 @@
+@startuml get-wallet-transaction-history-activity
+start
+:Receive GET /v1/llm-usage/wallet-transaction-history;
+:Verify JWT token;
+if (Token valid?) then (yes)
+  :SELECT wallet_transactions WHERE user_id\nORDER BY created_at DESC;
+  :Return 200 { transactions[] };
+else (no)
+  :Return 401 Unauthorized;
+endif
+stop
+@enduml
